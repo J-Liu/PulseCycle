@@ -76,6 +76,7 @@ class PickerViewController: NSViewController {
 
         if isSingleColumn {
             if let tableView = singleTableView, let scrollView = singleScrollView {
+                tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
                 let y = CGFloat(scrollRow) * rowHeight
@@ -83,12 +84,14 @@ class PickerViewController: NSViewController {
             }
         } else {
             if let tableView = minutesTableView, let scrollView = minutesScrollView {
+                tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * rowHeight
                 scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
             if let tableView = secondsTableView, let scrollView = secondsScrollView {
+                tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * rowHeight
@@ -353,10 +356,8 @@ class PickerViewController: NSViewController {
         cancelTapped()
     }
 
-    override func viewDidAppear() {
-        super.viewDidAppear()
-        // Make this window the first responder to capture Esc key
-        view.window?.makeFirstResponder(view)
+    override func viewWillAppear() {
+        super.viewWillAppear()
         // Add local event monitor to intercept Esc before parent window
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53 { // Esc
@@ -365,6 +366,12 @@ class PickerViewController: NSViewController {
             }
             return event
         }
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        // Make this window the first responder to capture Esc key
+        view.window?.makeFirstResponder(view)
         // Scroll to initial position after view is fully visible
         scrollToInitial()
     }
