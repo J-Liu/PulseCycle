@@ -70,17 +70,20 @@ class PickerViewController: NSViewController {
 
         if isSingleColumn {
             if let tableView = singleTableView {
+                tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
                 tableView.scroll(NSPoint(x: 0, y: y))
             }
         } else {
             if let tableView = minutesTableView {
+                tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
                 tableView.scroll(NSPoint(x: 0, y: y))
             }
             if let tableView = secondsTableView {
+                tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
                 tableView.scroll(NSPoint(x: 0, y: y))
