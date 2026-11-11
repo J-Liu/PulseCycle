@@ -222,9 +222,6 @@ class PickerViewController: NSViewController {
                 scrollView.heightAnchor.constraint(equalToConstant: 280)
             ])
         }
-
-        // Select initial value
-        singleTableView?.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
     }
 
     private func setupDualColumn() {
@@ -320,10 +317,6 @@ class PickerViewController: NSViewController {
             secondsScrollView!.widthAnchor.constraint(equalToConstant: 80),
             secondsScrollView!.heightAnchor.constraint(equalToConstant: 280)
         ])
-
-        // Select and scroll to initial values
-        minTableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
-        secTableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
     }
 
 
