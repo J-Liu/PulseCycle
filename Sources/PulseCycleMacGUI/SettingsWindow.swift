@@ -666,10 +666,20 @@ final class SettingsWindow: NSWindow {
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self, self.isVisible else { return event }
             if event.keyCode == 53 { // Esc
+                // If there's an attached sheet, close it instead of closing settings
+                if let sheet = self.attachedSheet {
+                    self.endSheet(sheet)
+                    return nil
+                }
                 self.close()
                 return nil
             }
             if event.modifierFlags.contains(.command) && event.keyCode == 13 { // Cmd+W
+                // If there's an attached sheet, close it instead of closing settings
+                if let sheet = self.attachedSheet {
+                    self.endSheet(sheet)
+                    return nil
+                }
                 self.close()
                 return nil
             }
