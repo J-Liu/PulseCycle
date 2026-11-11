@@ -69,32 +69,10 @@ class PickerViewController: NSViewController {
 
     private func scrollToInitialValues() {
         if isSingleColumn {
-            guard let tableView = singleTableView, let scrollView = tableView.enclosingScrollView else { return }
-            let rowHeight = tableView.rowHeight
-            // Position current value in visual center (2 rows above)
-            let scrollRow = max(0, initialSingleIndex - 2)
-            let y = CGFloat(scrollRow) * rowHeight
-            let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
-            scrollView.contentView.scroll(to: visibleRect.origin)
-            scrollView.reflectScrolledClipView(scrollView.contentView)
+            singleTableView?.scrollRowToVisible(max(0, initialSingleIndex - 2))
         } else {
-            // Dual column
-            if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
-                let rowHeight = tableView.rowHeight
-                let scrollRow = max(0, selectedMinutes - 2)
-                let y = CGFloat(scrollRow) * rowHeight
-                let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
-                scrollView.contentView.scroll(to: visibleRect.origin)
-                scrollView.reflectScrolledClipView(scrollView.contentView)
-            }
-            if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
-                let rowHeight = tableView.rowHeight
-                let scrollRow = max(0, selectedSeconds - 2)
-                let y = CGFloat(scrollRow) * rowHeight
-                let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
-                scrollView.contentView.scroll(to: visibleRect.origin)
-                scrollView.reflectScrolledClipView(scrollView.contentView)
-            }
+            minutesTableView?.scrollRowToVisible(max(0, selectedMinutes - 2))
+            secondsTableView?.scrollRowToVisible(max(0, selectedSeconds - 2))
         }
     }
 
