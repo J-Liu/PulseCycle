@@ -188,12 +188,12 @@ class PickerViewController: NSViewController {
             ])
         }
 
-        // Scroll to initial selection
-        DispatchQueue.main.async {
-            self.singleTableView?.selectRowIndexes(IndexSet(integer: self.initialSingleIndex), byExtendingSelection: false)
-            if let tableView = self.singleTableView {
-                self.scrollToRow(tableView, row: self.initialSingleIndex)
-            }
+        // Select and scroll to initial value
+        singleTableView?.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
+        if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
+            let rowHeight: CGFloat = tableView.rowHeight
+            let y = CGFloat(initialSingleIndex) * rowHeight
+            scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
         }
     }
 
@@ -291,23 +291,22 @@ class PickerViewController: NSViewController {
             secScrollView.heightAnchor.constraint(equalToConstant: 280)
         ])
 
-        // Scroll to initial selections
-        DispatchQueue.main.async {
-            minTableView.selectRowIndexes(IndexSet(integer: self.selectedMinutes), byExtendingSelection: false)
-            self.scrollToRow(minTableView, row: self.selectedMinutes)
+        // Select and scroll to initial values
+        minTableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
+        if let minScrollView = minTableView.enclosingScrollView {
+            let rowHeight: CGFloat = minTableView.rowHeight
+            let y = CGFloat(selectedMinutes) * rowHeight
+            minScrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+        }
 
-            secTableView.selectRowIndexes(IndexSet(integer: self.selectedSeconds), byExtendingSelection: false)
-            self.scrollToRow(secTableView, row: self.selectedSeconds)
+        secTableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
+        if let secScrollView = secTableView.enclosingScrollView {
+            let rowHeight: CGFloat = secTableView.rowHeight
+            let y = CGFloat(selectedSeconds) * rowHeight
+            secScrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
         }
     }
 
-    private func scrollToRow(_ tableView: NSTableView, row: Int) {
-        guard let scrollView = tableView.enclosingScrollView else { return }
-        let rowHeight: CGFloat = tableView.rowHeight
-        let y = CGFloat(row) * rowHeight
-        let visibleRect = NSRect(x: 0, y: y, width: scrollView.contentView.bounds.width, height: rowHeight)
-        scrollView.contentView.scrollToVisible(visibleRect)
-    }
 
     @objc private func cancelTapped() {
         view.window?.sheetParent?.endSheet(view.window!)
