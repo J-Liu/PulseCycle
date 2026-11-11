@@ -70,32 +70,30 @@ class PickerViewController: NSViewController {
     }
 
     func scrollToInitial() {
-        view.layoutSubtreeIfNeeded()
-
         let rowHeight: CGFloat = 24
 
         if isSingleColumn {
-            if let tableView = singleTableView, let scrollView = singleScrollView {
+            if let tableView = singleTableView {
                 tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
         } else {
-            if let tableView = minutesTableView, let scrollView = minutesScrollView {
+            if let tableView = minutesTableView {
                 tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
-            if let tableView = secondsTableView, let scrollView = secondsScrollView {
+            if let tableView = secondsTableView {
                 tableView.reloadData()
                 tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
         }
     }
