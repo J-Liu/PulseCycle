@@ -64,6 +64,37 @@ class PickerViewController: NSViewController {
         setupUI()
     }
 
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        // Scroll to initial values after view is laid out
+        scrollToInitialValues()
+    }
+
+    private func scrollToInitialValues() {
+        if isSingleColumn {
+            guard let tableView = singleTableView, let scrollView = tableView.enclosingScrollView else { return }
+            let rowHeight = tableView.rowHeight
+            // Position current value in visual center (2 rows above)
+            let scrollRow = max(0, initialSingleIndex - 2)
+            let y = CGFloat(scrollRow) * rowHeight
+            scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+        } else {
+            // Dual column
+            if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
+                let rowHeight = tableView.rowHeight
+                let scrollRow = max(0, selectedMinutes - 2)
+                let y = CGFloat(scrollRow) * rowHeight
+                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+            }
+            if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
+                let rowHeight = tableView.rowHeight
+                let scrollRow = max(0, selectedSeconds - 2)
+                let y = CGFloat(scrollRow) * rowHeight
+                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+            }
+        }
+    }
+
     private func setupUI() {
         // Title
         let titleLabel = NSTextField(labelWithString: titleText)
@@ -188,13 +219,8 @@ class PickerViewController: NSViewController {
             ])
         }
 
-        // Select and scroll to initial value
+        // Select initial value
         singleTableView?.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
-        if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
-            let rowHeight: CGFloat = tableView.rowHeight
-            let y = CGFloat(initialSingleIndex) * rowHeight
-            scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
-        }
     }
 
     private func setupDualColumn() {
@@ -291,20 +317,9 @@ class PickerViewController: NSViewController {
             secScrollView.heightAnchor.constraint(equalToConstant: 280)
         ])
 
-        // Select and scroll to initial values
+        // Select initial values
         minTableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
-        if let minScrollView = minTableView.enclosingScrollView {
-            let rowHeight: CGFloat = minTableView.rowHeight
-            let y = CGFloat(selectedMinutes) * rowHeight
-            minScrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
-        }
-
         secTableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
-        if let secScrollView = secTableView.enclosingScrollView {
-            let rowHeight: CGFloat = secTableView.rowHeight
-            let y = CGFloat(selectedSeconds) * rowHeight
-            secScrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
-        }
     }
 
 
