@@ -69,21 +69,21 @@ class PickerViewController: NSViewController {
         view.layoutSubtreeIfNeeded()
 
         if isSingleColumn {
-            if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = singleTableView {
                 let scrollRow = max(0, initialSingleIndex - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
         } else {
-            if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = minutesTableView {
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
-            if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = secondsTableView {
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * tableView.rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                tableView.scroll(NSPoint(x: 0, y: y))
             }
         }
     }
