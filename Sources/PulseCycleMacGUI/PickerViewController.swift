@@ -68,14 +68,26 @@ class PickerViewController: NSViewController {
         view.layoutSubtreeIfNeeded()
 
         if isSingleColumn {
-            if let tableView = singleTableView {
+            if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
-                let y = CGFloat(scrollRow) * tableView.rowHeight
-                tableView.scroll(NSPoint(x: 0, y: y))
+                let rowRect = tableView.rect(ofRow: scrollRow)
+                scrollView.contentView.scroll(to: rowRect.origin)
+            }
+        } else {
+            if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
+                tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
+                let scrollRow = max(0, selectedMinutes - 2)
+                let rowRect = tableView.rect(ofRow: scrollRow)
+                scrollView.contentView.scroll(to: rowRect.origin)
+            }
+            if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
+                tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
+                let scrollRow = max(0, selectedSeconds - 2)
+                let rowRect = tableView.rect(ofRow: scrollRow)
+                scrollView.contentView.scroll(to: rowRect.origin)
             }
         }
-        // Dual column scroll is done in setupDualColumn
     }
 
     private func setupUI() {
@@ -303,12 +315,6 @@ class PickerViewController: NSViewController {
         // Select and scroll to initial values
         minTableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
         secTableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
-        // Scroll immediately so position is set before display
-        let minScrollRow = max(0, selectedMinutes - 2)
-        let secScrollRow = max(0, selectedSeconds - 2)
-        let rowHeight: CGFloat = 24
-        minTableView.scroll(NSPoint(x: 0, y: CGFloat(minScrollRow) * rowHeight))
-        secTableView.scroll(NSPoint(x: 0, y: CGFloat(secScrollRow) * rowHeight))
     }
 
 
