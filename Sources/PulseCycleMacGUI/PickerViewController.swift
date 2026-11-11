@@ -65,6 +65,9 @@ class PickerViewController: NSViewController {
     }
 
     func scrollToInitial() {
+        // Force layout to ensure sizes are correct
+        view.layoutSubtreeIfNeeded()
+
         if isSingleColumn {
             if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
                 let scrollRow = max(0, initialSingleIndex - 2)
