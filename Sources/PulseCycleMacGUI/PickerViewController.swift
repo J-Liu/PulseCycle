@@ -21,9 +21,14 @@ class PickerViewController: NSViewController {
     private var selectedSeconds: Int = 0
 
     private var singleTableView: NSTableView?
+    private var singleScrollView: NSScrollView?
     private var minutesTableView: NSTableView?
+    private var minutesScrollView: NSScrollView?
     private var secondsTableView: NSTableView?
+    private var secondsScrollView: NSScrollView?
     private var contentView: NSView?
+
+    private var eventMonitor: Any?
 
     // Single column initializer
     init(title: String, values: [Int], currentValue: Int, unit: String? = nil, completion: @escaping (Int) -> Void) {
@@ -70,27 +75,24 @@ class PickerViewController: NSViewController {
         let rowHeight: CGFloat = 24
 
         if isSingleColumn {
-            if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = singleTableView, let scrollView = singleScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                let clipView = scrollView.contentView
-                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
         } else {
-            if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = minutesTableView, let scrollView = minutesScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                let clipView = scrollView.contentView
-                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
-            if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
+            if let tableView = secondsTableView, let scrollView = secondsScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                let clipView = scrollView.contentView
-                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
         }
     }
@@ -177,6 +179,7 @@ class PickerViewController: NSViewController {
 
             scrollView.documentView = tableView
             singleTableView = tableView
+            singleScrollView = scrollView
 
             NSLayoutConstraint.activate([
                 unitLabel.topAnchor.constraint(equalTo: container.topAnchor),
@@ -212,6 +215,7 @@ class PickerViewController: NSViewController {
 
             scrollView.documentView = tableView
             singleTableView = tableView
+            singleScrollView = scrollView
 
             NSLayoutConstraint.activate([
                 scrollView.widthAnchor.constraint(equalToConstant: 180),
@@ -242,11 +246,11 @@ class PickerViewController: NSViewController {
         minLabel.translatesAutoresizingMaskIntoConstraints = false
         minContainer.addSubview(minLabel)
 
-        let minScrollView = NSScrollView()
-        minScrollView.hasVerticalScroller = true
-        minScrollView.borderType = .bezelBorder
-        minScrollView.translatesAutoresizingMaskIntoConstraints = false
-        minContainer.addSubview(minScrollView)
+        minutesScrollView = NSScrollView()
+        minutesScrollView!.hasVerticalScroller = true
+        minutesScrollView!.borderType = .bezelBorder
+        minutesScrollView!.translatesAutoresizingMaskIntoConstraints = false
+        minContainer.addSubview(minutesScrollView!)
 
         let minTableView = NSTableView()
         minTableView.dataSource = self
@@ -259,7 +263,7 @@ class PickerViewController: NSViewController {
         minColumn.width = 60
         minTableView.addTableColumn(minColumn)
 
-        minScrollView.documentView = minTableView
+        minutesScrollView!.documentView = minTableView
         minutesTableView = minTableView
 
         // Seconds column
@@ -273,11 +277,11 @@ class PickerViewController: NSViewController {
         secLabel.translatesAutoresizingMaskIntoConstraints = false
         secContainer.addSubview(secLabel)
 
-        let secScrollView = NSScrollView()
-        secScrollView.hasVerticalScroller = true
-        secScrollView.borderType = .bezelBorder
-        secScrollView.translatesAutoresizingMaskIntoConstraints = false
-        secContainer.addSubview(secScrollView)
+        secondsScrollView = NSScrollView()
+        secondsScrollView!.hasVerticalScroller = true
+        secondsScrollView!.borderType = .bezelBorder
+        secondsScrollView!.translatesAutoresizingMaskIntoConstraints = false
+        secContainer.addSubview(secondsScrollView!)
 
         let secTableView = NSTableView()
         secTableView.dataSource = self
@@ -290,7 +294,7 @@ class PickerViewController: NSViewController {
         secColumn.width = 60
         secTableView.addTableColumn(secColumn)
 
-        secScrollView.documentView = secTableView
+        secondsScrollView!.documentView = secTableView
         secondsTableView = secTableView
 
         NSLayoutConstraint.activate([
@@ -298,23 +302,23 @@ class PickerViewController: NSViewController {
             minLabel.leadingAnchor.constraint(equalTo: minContainer.leadingAnchor),
             minLabel.trailingAnchor.constraint(equalTo: minContainer.trailingAnchor),
 
-            minScrollView.topAnchor.constraint(equalTo: minLabel.bottomAnchor, constant: 4),
-            minScrollView.leadingAnchor.constraint(equalTo: minContainer.leadingAnchor),
-            minScrollView.trailingAnchor.constraint(equalTo: minContainer.trailingAnchor),
-            minScrollView.bottomAnchor.constraint(equalTo: minContainer.bottomAnchor),
-            minScrollView.widthAnchor.constraint(equalToConstant: 80),
-            minScrollView.heightAnchor.constraint(equalToConstant: 280),
+            minutesScrollView!.topAnchor.constraint(equalTo: minLabel.bottomAnchor, constant: 4),
+            minutesScrollView!.leadingAnchor.constraint(equalTo: minContainer.leadingAnchor),
+            minutesScrollView!.trailingAnchor.constraint(equalTo: minContainer.trailingAnchor),
+            minutesScrollView!.bottomAnchor.constraint(equalTo: minContainer.bottomAnchor),
+            minutesScrollView!.widthAnchor.constraint(equalToConstant: 80),
+            minutesScrollView!.heightAnchor.constraint(equalToConstant: 280),
 
             secLabel.topAnchor.constraint(equalTo: secContainer.topAnchor),
             secLabel.leadingAnchor.constraint(equalTo: secContainer.leadingAnchor),
             secLabel.trailingAnchor.constraint(equalTo: secContainer.trailingAnchor),
 
-            secScrollView.topAnchor.constraint(equalTo: secLabel.bottomAnchor, constant: 4),
-            secScrollView.leadingAnchor.constraint(equalTo: secContainer.leadingAnchor),
-            secScrollView.trailingAnchor.constraint(equalTo: secContainer.trailingAnchor),
-            secScrollView.bottomAnchor.constraint(equalTo: secContainer.bottomAnchor),
-            secScrollView.widthAnchor.constraint(equalToConstant: 80),
-            secScrollView.heightAnchor.constraint(equalToConstant: 280)
+            secondsScrollView!.topAnchor.constraint(equalTo: secLabel.bottomAnchor, constant: 4),
+            secondsScrollView!.leadingAnchor.constraint(equalTo: secContainer.leadingAnchor),
+            secondsScrollView!.trailingAnchor.constraint(equalTo: secContainer.trailingAnchor),
+            secondsScrollView!.bottomAnchor.constraint(equalTo: secContainer.bottomAnchor),
+            secondsScrollView!.widthAnchor.constraint(equalToConstant: 80),
+            secondsScrollView!.heightAnchor.constraint(equalToConstant: 280)
         ])
 
         // Select and scroll to initial values
@@ -360,8 +364,24 @@ class PickerViewController: NSViewController {
         super.viewDidAppear()
         // Make this window the first responder to capture Esc key
         view.window?.makeFirstResponder(view)
+        // Add local event monitor to intercept Esc before parent window
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            if event.keyCode == 53 { // Esc
+                self?.cancelTapped()
+                return nil // Consume the event
+            }
+            return event
+        }
         // Scroll to initial position after view is fully visible
         scrollToInitial()
+    }
+
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
     }
 }
 
