@@ -4,7 +4,8 @@
 import AppKit
 
 /// Picker window for selecting values (single or dual column)
-class PickerViewController: NSViewController {
+class PickerViewController: NSViewController, TitledPicker {
+    var pickerTitle: String { return titleText }
     private let titleText: String
     private let completion: (Int) -> Void
 

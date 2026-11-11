@@ -5,6 +5,10 @@ import AppKit
 import Sparkle
 import PulseCycleCore
 
+protocol TitledPicker {
+    var pickerTitle: String { get }
+}
+
 /// Settings window with tabs for General, Profile, Sound, Colors, and About.
 final class SettingsWindow: NSWindow {
 
@@ -718,10 +722,12 @@ final class SettingsWindow: NSWindow {
 
     // MARK: - Picker Actions
 
-    private func showPicker(_ picker: PickerViewController) {
+    private func showPicker(_ picker: NSViewController) {
         let sheet = NSWindow(contentViewController: picker)
         sheet.styleMask = [.titled, .closable]
-        sheet.title = picker.title ?? ""
+        if let titledPicker = picker as? TitledPicker {
+            sheet.title = titledPicker.pickerTitle
+        }
         beginSheet(sheet) { _ in }
     }
 
@@ -740,7 +746,7 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showWorkPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.work"), currentValue: profile.workSeconds, maxMinutes: 60) { [weak self] value in
+        let picker = TimePickerViewController(title: L("settings.work"), currentValue: profile.workSeconds, maxMinutes: 60) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.workSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -753,7 +759,7 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showRestPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.rest"), currentValue: profile.restSeconds, maxMinutes: 60) { [weak self] value in
+        let picker = TimePickerViewController(title: L("settings.rest"), currentValue: profile.restSeconds, maxMinutes: 60) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.restSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -779,7 +785,7 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showWarmUpPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.warmUp"), currentValue: profile.warmUpSeconds, maxMinutes: 30) { [weak self] value in
+        let picker = TimePickerViewController(title: L("settings.warmUp"), currentValue: profile.warmUpSeconds, maxMinutes: 30) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.warmUpSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -792,7 +798,7 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showCoolDownPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.coolDown"), currentValue: profile.coolDownSeconds, maxMinutes: 30) { [weak self] value in
+        let picker = TimePickerViewController(title: L("settings.coolDown"), currentValue: profile.coolDownSeconds, maxMinutes: 30) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.coolDownSeconds = value
             ProfileManager.shared.updateProfile(p)
