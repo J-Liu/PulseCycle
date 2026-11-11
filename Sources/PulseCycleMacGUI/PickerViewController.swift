@@ -347,13 +347,21 @@ class PickerViewController: NSViewController {
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { // Esc
             cancelTapped()
-            return
+            return // Consume the event, don't pass to parent
         }
         super.keyDown(with: event)
     }
 
     override func cancelOperation(_ sender: Any?) {
         cancelTapped()
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        // Make this window the first responder to capture Esc key
+        view.window?.makeFirstResponder(view)
+        // Scroll to initial position after view is fully visible
+        scrollToInitial()
     }
 }
 
