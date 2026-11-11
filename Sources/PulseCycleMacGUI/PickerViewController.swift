@@ -65,7 +65,6 @@ class PickerViewController: NSViewController {
     }
 
     func scrollToInitial() {
-        // Force layout to ensure sizes are correct
         view.layoutSubtreeIfNeeded()
 
         if isSingleColumn {
@@ -75,20 +74,8 @@ class PickerViewController: NSViewController {
                 let y = CGFloat(scrollRow) * tableView.rowHeight
                 tableView.scroll(NSPoint(x: 0, y: y))
             }
-        } else {
-            if let tableView = minutesTableView {
-                tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
-                let scrollRow = max(0, selectedMinutes - 2)
-                let y = CGFloat(scrollRow) * tableView.rowHeight
-                tableView.scroll(NSPoint(x: 0, y: y))
-            }
-            if let tableView = secondsTableView {
-                tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
-                let scrollRow = max(0, selectedSeconds - 2)
-                let y = CGFloat(scrollRow) * tableView.rowHeight
-                tableView.scroll(NSPoint(x: 0, y: y))
-            }
         }
+        // Dual column scroll is done in setupDualColumn
     }
 
     private func setupUI() {
@@ -313,9 +300,15 @@ class PickerViewController: NSViewController {
             secScrollView.heightAnchor.constraint(equalToConstant: 280)
         ])
 
-        // Select initial values
+        // Select and scroll to initial values
         minTableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
         secTableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
+        // Scroll immediately so position is set before display
+        let minScrollRow = max(0, selectedMinutes - 2)
+        let secScrollRow = max(0, selectedSeconds - 2)
+        let rowHeight: CGFloat = 24
+        minTableView.scroll(NSPoint(x: 0, y: CGFloat(minScrollRow) * rowHeight))
+        secTableView.scroll(NSPoint(x: 0, y: CGFloat(secScrollRow) * rowHeight))
     }
 
 
