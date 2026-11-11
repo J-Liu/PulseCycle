@@ -723,6 +723,10 @@ final class SettingsWindow: NSWindow {
         sheet.styleMask = [.titled, .closable]
         sheet.title = picker.title ?? ""
         beginSheet(sheet) { _ in }
+        // Scroll after sheet is shown
+        DispatchQueue.main.async {
+            picker.scrollToInitial()
+        }
     }
 
     @objc private func showRoundsPicker(_ sender: NSButton) {

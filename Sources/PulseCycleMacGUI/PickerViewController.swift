@@ -62,12 +62,9 @@ class PickerViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-        // Force layout then scroll to initial values
-        view.layoutSubtreeIfNeeded()
-        scrollToInitialValues()
     }
 
-    private func scrollToInitialValues() {
+    func scrollToInitial() {
         if isSingleColumn {
             singleTableView?.scrollRowToVisible(max(0, initialSingleIndex - 2))
         } else {
