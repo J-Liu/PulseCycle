@@ -67,25 +67,30 @@ class PickerViewController: NSViewController {
     func scrollToInitial() {
         view.layoutSubtreeIfNeeded()
 
+        let rowHeight: CGFloat = 24
+
         if isSingleColumn {
             if let tableView = singleTableView, let scrollView = tableView.enclosingScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: initialSingleIndex), byExtendingSelection: false)
                 let scrollRow = max(0, initialSingleIndex - 2)
-                let rowRect = tableView.rect(ofRow: scrollRow)
-                scrollView.contentView.scroll(to: rowRect.origin)
+                let y = CGFloat(scrollRow) * rowHeight
+                let clipView = scrollView.contentView
+                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
         } else {
             if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: selectedMinutes), byExtendingSelection: false)
                 let scrollRow = max(0, selectedMinutes - 2)
-                let rowRect = tableView.rect(ofRow: scrollRow)
-                scrollView.contentView.scroll(to: rowRect.origin)
+                let y = CGFloat(scrollRow) * rowHeight
+                let clipView = scrollView.contentView
+                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
             if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
                 tableView.selectRowIndexes(IndexSet(integer: selectedSeconds), byExtendingSelection: false)
                 let scrollRow = max(0, selectedSeconds - 2)
-                let rowRect = tableView.rect(ofRow: scrollRow)
-                scrollView.contentView.scroll(to: rowRect.origin)
+                let y = CGFloat(scrollRow) * rowHeight
+                let clipView = scrollView.contentView
+                clipView.setBoundsOrigin(NSPoint(x: 0, y: y))
             }
         }
     }
@@ -335,6 +340,20 @@ class PickerViewController: NSViewController {
             completion(totalSeconds)
         }
         view.window?.sheetParent?.endSheet(view.window!)
+    }
+
+    // MARK: - Key Handling
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53 { // Esc
+            cancelTapped()
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        cancelTapped()
     }
 }
 
