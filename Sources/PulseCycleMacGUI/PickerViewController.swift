@@ -62,11 +62,8 @@ class PickerViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
-    }
-
-    override func viewDidAppear() {
-        super.viewDidAppear()
-        // Scroll to initial values after view is laid out
+        // Force layout then scroll to initial values
+        view.layoutSubtreeIfNeeded()
         scrollToInitialValues()
     }
 
@@ -77,20 +74,26 @@ class PickerViewController: NSViewController {
             // Position current value in visual center (2 rows above)
             let scrollRow = max(0, initialSingleIndex - 2)
             let y = CGFloat(scrollRow) * rowHeight
-            scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+            let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
+            scrollView.contentView.scroll(to: visibleRect.origin)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
         } else {
             // Dual column
             if let tableView = minutesTableView, let scrollView = tableView.enclosingScrollView {
                 let rowHeight = tableView.rowHeight
                 let scrollRow = max(0, selectedMinutes - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
+                scrollView.contentView.scroll(to: visibleRect.origin)
+                scrollView.reflectScrolledClipView(scrollView.contentView)
             }
             if let tableView = secondsTableView, let scrollView = tableView.enclosingScrollView {
                 let rowHeight = tableView.rowHeight
                 let scrollRow = max(0, selectedSeconds - 2)
                 let y = CGFloat(scrollRow) * rowHeight
-                scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: y))
+                let visibleRect = NSRect(x: 0, y: y, width: scrollView.bounds.width, height: scrollView.bounds.height)
+                scrollView.contentView.scroll(to: visibleRect.origin)
+                scrollView.reflectScrolledClipView(scrollView.contentView)
             }
         }
     }
