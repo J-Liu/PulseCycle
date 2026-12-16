@@ -117,43 +117,68 @@ jobs:
         SIGNATURE="${{ steps.sign.outputs.signature }}"
         LENGTH="${{ steps.sign.outputs.length }}"
         BUILD="${{ steps.sign.outputs.build }}"
+        DATE=$(date -u +"%a, %d %b %Y %H:%M:%S +0000")
 
         # Update appcast.xml using Python with proper formatting
         python3 << 'PYEOF'
         import re
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         version = "${{ steps.sign.outputs.version }}"
         signature = "${{ steps.sign.outputs.signature }}"
         length = "${{ steps.sign.outputs.length }}"
         build = "${{ steps.sign.outputs.build }}"
-        date_str = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
-
-        # Build the new item with proper formatting (4-space indent for items)
-        new_item = f'''        <item>
-            <title>Version {version}</title>
-            <pubDate>{date_str}</pubDate>
-            <sparkle:version>{build}</sparkle:version>
-            <sparkle:shortVersionString>{version}</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <enclosure
-                url="https://github.com/J-Liu/PulseCycle/releases/download/mac/{version}/PulseCycle-{version}.zip"
-                sparkle:edSignature="{signature}"
-                length="{length}"
-                type="application/octet-stream"/>
-        </item>'''
+        date_str = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
 
         # Read existing file
         with open("docs/appcast.xml") as f:
             content = f.read()
 
-        # Find the first <item> and insert before it
+        # Find the first <item> to detect indentation
         match = re.search(r'( *)<item>', content)
         if match:
+            indent = match.group(1)  # e.g., 8 spaces
             pos = match.start()
-            content = content[:pos] + new_item + '\n' + match.group(1) + '<item>' + content[match.end():]
+            inner = "    " + indent  # inner indent = 12 spaces
+
+            # Build new item with detected indentation
+            lines = [
+                indent + "<item>",
+                inner + f"<title>Version {version}</title>",
+                inner + f"<pubDate>{date_str}</pubDate>",
+                inner + f"<sparkle:version>{build}</sparkle:version>",
+                inner + f"<sparkle:shortVersionString>{version}</sparkle:shortVersionString>",
+                inner + "<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>",
+                inner + "<enclosure",
+                inner + '    url="https://github.com/J-Liu/PulseCycle/releases/download/mac/' + version + '/PulseCycle-' + version + '.zip"',
+                inner + '    sparkle:edSignature="' + signature + '"',
+                inner + '    length="' + length + '"',
+                inner + '    type="application/octet-stream"/>',
+                indent + "</item>",
+            ]
+            new_item = "\n".join(lines)
+
+            # Insert before first existing item
+            content = content[:pos] + new_item + "\n" + indent + "<item>" + content[match.end():]
         else:
             # No existing items, insert after <language>
+            indent = "        "
+            inner = "            "
+            lines = [
+                indent + "<item>",
+                inner + f"<title>Version {version}</title>",
+                inner + f"<pubDate>{date_str}</pubDate>",
+                inner + f"<sparkle:version>{build}</sparkle:version>",
+                inner + f"<sparkle:shortVersionString>{version}</sparkle:shortVersionString>",
+                inner + "<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>",
+                inner + "<enclosure",
+                inner + '    url="https://github.com/J-Liu/PulseCycle/releases/download/mac/' + version + '/PulseCycle-' + version + '.zip"',
+                inner + '    sparkle:edSignature="' + signature + '"',
+                inner + '    length="' + length + '"',
+                inner + '    type="application/octet-stream"/>',
+                indent + "</item>",
+            ]
+            new_item = "\n".join(lines)
             content = re.sub(
                 r'(<language>en</language>)',
                 r'\1\n' + new_item,
