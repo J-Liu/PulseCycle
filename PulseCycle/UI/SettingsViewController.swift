@@ -519,6 +519,8 @@ extension SettingsViewController: UITableViewDelegate, UITableViewDataSource {
 
         let textView = UITextView()
         textView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        textView.textColor = .label
+        textView.backgroundColor = .systemGroupedBackground
         textView.isEditable = false
         textView.isSelectable = true
         textView.dataDetectorTypes = .link

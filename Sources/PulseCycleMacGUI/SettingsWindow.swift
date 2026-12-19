@@ -962,7 +962,8 @@ final class SettingsWindow: NSWindow {
         """
 
         let attributedString = NSMutableAttributedString(string: licenseText, attributes: [
-            .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+            .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
+            .foregroundColor: NSColor.labelColor
         ])
 
         // Make URL clickable
