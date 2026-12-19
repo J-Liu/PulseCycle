@@ -2,70 +2,81 @@
 // Copyright © 2026 Jia Liu
 
 import AppKit
+import PulseCycleCore
 
-extension Notification.Name {
-    static let themeChanged = Notification.Name("themeChanged")
-}
-
-/// Supported themes for the app
+/// Theme mode selection
 enum AppTheme: String, CaseIterable {
-    case system = "system"
-    case light = "light"
-    case dark = "dark"
+    case system
+    case light
+    case dark
 
     var displayName: String {
         switch self {
-        case .system:
-            return L("settings.theme.system")
-        case .light:
-            return L("settings.theme.light")
-        case .dark:
-            return L("settings.theme.dark")
-        }
-    }
-
-    var appearance: NSAppearance? {
-        switch self {
-        case .system:
-            return nil
-        case .light:
-            return NSAppearance(named: .aqua)
-        case .dark:
-            return NSAppearance(named: .darkAqua)
+        case .system: return L("settings.theme.system")
+        case .light: return L("settings.theme.light")
+        case .dark: return L("settings.theme.dark")
         }
     }
 }
 
-/// Manages app theme settings
-final class ThemeManager {
+/// Manages theme detection and color resolution
+class ThemeManager: NSObject {
     static let shared = ThemeManager()
 
-    private let themeKey = "appTheme"
+    private(set) var isDarkMode: Bool = false
+    private(set) var currentTheme: AppTheme = .system
 
-    var currentTheme: AppTheme {
-        get {
-            if let rawValue = UserDefaults.standard.string(forKey: themeKey),
-               let theme = AppTheme(rawValue: rawValue) {
-                return theme
+    static let themeDidChangeNotification = Notification.Name("ThemeDidChangeNotification")
+
+    private let themeKey = "app_theme"
+
+    private override init() {
+        super.init()
+        loadSavedTheme()
+        updateDarkMode()
+        NSApp.addObserver(self, forKeyPath: "effectiveAppearance", options: .new, context: nil)
+    }
+
+    private func loadSavedTheme() {
+        if let saved = UserDefaults.standard.string(forKey: themeKey),
+           let theme = AppTheme(rawValue: saved) {
+            currentTheme = theme
+        }
+    }
+
+    func setTheme(_ theme: AppTheme) {
+        currentTheme = theme
+        UserDefaults.standard.set(theme.rawValue, forKey: themeKey)
+        updateDarkMode()
+        NotificationCenter.default.post(name: Self.themeDidChangeNotification, object: nil)
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        if keyPath == "effectiveAppearance" {
+            let wasDark = isDarkMode
+            updateDarkMode()
+            if wasDark != isDarkMode {
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: Self.themeDidChangeNotification, object: nil)
+                }
             }
-            return .system
-        }
-        set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: themeKey)
-            applyTheme(newValue)
-            NotificationCenter.default.post(name: .themeChanged, object: nil)
         }
     }
 
-    private init() {
-        applyTheme(currentTheme)
+    private func updateDarkMode() {
+        switch currentTheme {
+        case .system:
+            isDarkMode = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        case .light:
+            isDarkMode = false
+        case .dark:
+            isDarkMode = true
+        }
     }
 
-    func applyTheme(_ theme: AppTheme) {
-        if let appearance = theme.appearance {
-            NSApp.appearance = appearance
-        } else {
-            NSApp.appearance = nil
-        }
+    /// Get the appropriate color for current theme
+    func color(from themeColor: ThemeColor) -> NSColor {
+        let hex = isDarkMode ? themeColor.dark : themeColor.light
+        return NSColor(hex: hex) ?? .controlBackgroundColor
     }
 }

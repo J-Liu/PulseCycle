@@ -238,8 +238,11 @@ extension SettingsViewController: UITableViewDelegate, UITableViewDataSource {
 
         cell.textLabel?.text = names[row]
 
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        let colorHex = isDark ? currentColors[row].dark : currentColors[row].light
+
         let colorView = UIView()
-        colorView.backgroundColor = UIColor(hex: currentColors[row])
+        colorView.backgroundColor = UIColor(hex: colorHex)
         colorView.layer.cornerRadius = 12
         colorView.layer.borderWidth = 1
         colorView.layer.borderColor = UIColor.systemGray4.cgColor
@@ -560,7 +563,9 @@ extension SettingsViewController: UITableViewDelegate, UITableViewDataSource {
         colorPicker.delegate = self
 
         let currentColors = [profile.workColor, profile.restColor, profile.heartRateColor, profile.prepareColor, profile.warmUpColor, profile.coolDownColor]
-        colorPicker.selectedColor = UIColor(hex: currentColors[row]) ?? .white
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        let colorHex = isDark ? currentColors[row].dark : currentColors[row].light
+        colorPicker.selectedColor = UIColor(hex: colorHex) ?? .white
 
         // Add toolbar with reset button
         let toolbar = UIToolbar()
@@ -587,7 +592,9 @@ extension SettingsViewController: UITableViewDelegate, UITableViewDataSource {
         resetColor(for: currentColorRow)
         if let colorPicker = presentedViewController as? UIColorPickerViewController {
             let currentColors = [profile.workColor, profile.restColor, profile.heartRateColor, profile.prepareColor, profile.warmUpColor, profile.coolDownColor]
-            colorPicker.selectedColor = UIColor(hex: currentColors[currentColorRow]) ?? .white
+            let isDark = traitCollection.userInterfaceStyle == .dark
+            let colorHex = isDark ? currentColors[currentColorRow].dark : currentColors[currentColorRow].light
+            colorPicker.selectedColor = UIColor(hex: colorHex) ?? .white
         }
     }
 
@@ -597,7 +604,14 @@ extension SettingsViewController: UITableViewDelegate, UITableViewDataSource {
 
     private func resetColor(for row: Int) {
         var p = profile
-        let defaultColors = ["#FF6B6B", "#E0E0E0", "#FF8A80", "#FFAAAA", "#FF8888", "#E8A0A0"]
+        let defaultColors = [
+            ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+            ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+            ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+            ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+            ThemeColor(light: "#FF8888", dark: "#3A2020"),
+            ThemeColor(light: "#E8A0A0", dark: "#3A2525")
+        ]
 
         switch row {
         case 0:
@@ -648,21 +662,22 @@ extension SettingsViewController: UIColorPickerViewControllerDelegate {
     func colorPickerViewControllerDidSelectColor(_ viewController: UIColorPickerViewController) {
         let row = currentColorRow
         let hex = viewController.selectedColor.toHexString()
+        let isDark = traitCollection.userInterfaceStyle == .dark
 
         var p = profile
         switch row {
         case 0:
-            p.workColor = hex
+            if isDark { p.workColor.dark = hex } else { p.workColor.light = hex }
         case 1:
-            p.restColor = hex
+            if isDark { p.restColor.dark = hex } else { p.restColor.light = hex }
         case 2:
-            p.heartRateColor = hex
+            if isDark { p.heartRateColor.dark = hex } else { p.heartRateColor.light = hex }
         case 3:
-            p.prepareColor = hex
+            if isDark { p.prepareColor.dark = hex } else { p.prepareColor.light = hex }
         case 4:
-            p.warmUpColor = hex
+            if isDark { p.warmUpColor.dark = hex } else { p.warmUpColor.light = hex }
         case 5:
-            p.coolDownColor = hex
+            if isDark { p.coolDownColor.dark = hex } else { p.coolDownColor.light = hex }
         default:
             break
         }

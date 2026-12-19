@@ -18,13 +18,15 @@ enum AppLanguage: String, CaseIterable {
     var displayName: String {
         switch self {
         case .system:
-            return localizedStrings[.english]?["settings.language.system"] ?? "System Default"
+            return localizedStrings[.english]?["settings.language.system"] ?? "System"
         case .english:
             return localizedStrings[.english]?["settings.language.english"] ?? "English"
         case .simplifiedChinese:
-            return localizedStrings[.simplifiedChinese]?["settings.language.simplifiedChinese"] ?? "简体中文"
+            return localizedStrings[.simplifiedChinese]?["settings.language.simplifiedChinese"]
+                ?? "简体中文"
         case .traditionalChinese:
-            return localizedStrings[.traditionalChinese]?["settings.language.traditionalChinese"] ?? "繁體中文"
+            return localizedStrings[.traditionalChinese]?["settings.language.traditionalChinese"]
+                ?? "繁體中文"
         }
     }
 }
@@ -38,7 +40,8 @@ final class LocalizationManager {
     var currentLanguage: AppLanguage {
         get {
             if let rawValue = UserDefaults.standard.string(forKey: languageKey),
-               let language = AppLanguage(rawValue: rawValue) {
+                let language = AppLanguage(rawValue: rawValue)
+            {
                 return language
             }
             return .system
@@ -60,7 +63,9 @@ final class LocalizationManager {
         let preferred = Locale.preferredLanguages.first ?? "en"
         if preferred.hasPrefix("zh-Hans") || preferred.hasPrefix("zh-CN") {
             return .simplifiedChinese
-        } else if preferred.hasPrefix("zh-Hant") || preferred.hasPrefix("zh-TW") || preferred.hasPrefix("zh-HK") {
+        } else if preferred.hasPrefix("zh-Hant") || preferred.hasPrefix("zh-TW")
+            || preferred.hasPrefix("zh-HK")
+        {
             return .traditionalChinese
         }
         return .english
@@ -87,11 +92,11 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
 
         // General
         "settings.theme": "Theme:",
-        "settings.theme.system": "System Default",
+        "settings.theme.system": "System",
         "settings.theme.light": "Light",
         "settings.theme.dark": "Dark",
         "settings.language": "Language:",
-        "settings.language.system": "System Default",
+        "settings.language.system": "System",
         "settings.language.english": "English",
         "settings.language.simplifiedChinese": "Simplified Chinese",
         "settings.language.traditionalChinese": "Traditional Chinese",
@@ -181,7 +186,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         // Devices
         "HRM Devices": "HRM Devices",
         "Scan Timeout": "Scan Timeout",
-        "No heart rate devices found. Please make sure your device is powered on and nearby.": "No heart rate devices found. Please make sure your device is powered on and nearby.",
+        "No heart rate devices found. Please make sure your device is powered on and nearby.":
+            "No heart rate devices found. Please make sure your device is powered on and nearby.",
         "Scanning": "Scanning",
         "Looking for heart rate devices...": "Looking for heart rate devices...",
         "Connected": "Connected",
@@ -298,7 +304,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         // Devices
         "HRM Devices": "心率设备",
         "Scan Timeout": "扫描超时",
-        "No heart rate devices found. Please make sure your device is powered on and nearby.": "未找到心率设备。请确保设备已开机且在附近。",
+        "No heart rate devices found. Please make sure your device is powered on and nearby.":
+            "未找到心率设备。请确保设备已开机且在附近。",
         "Scanning": "扫描中",
         "Looking for heart rate devices...": "正在搜索心率设备...",
         "Connected": "已连接",
@@ -415,7 +422,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         // Devices
         "HRM Devices": "心率裝置",
         "Scan Timeout": "掃描逾時",
-        "No heart rate devices found. Please make sure your device is powered on and nearby.": "未找到心率裝置。請確保裝置已開機且在附近。",
+        "No heart rate devices found. Please make sure your device is powered on and nearby.":
+            "未找到心率裝置。請確保裝置已開機且在附近。",
         "Scanning": "掃描中",
         "Looking for heart rate devices...": "正在搜尋心率裝置...",
         "Connected": "已連線",
@@ -424,5 +432,5 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "Set as Default": "設為預設",
         "Remove": "移除",
         "OK": "確定",
-    ]
+    ],
 ]

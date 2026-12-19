@@ -3,6 +3,23 @@
 
 import Foundation
 
+/// Theme-aware color with light and dark variants
+public struct ThemeColor: Codable, Equatable {
+    public var light: String
+    public var dark: String
+
+    public init(light: String, dark: String) {
+        self.light = light
+        self.dark = dark
+    }
+
+    /// Create same color for both modes
+    public init(same: String) {
+        self.light = same
+        self.dark = same
+    }
+}
+
 public struct WorkoutProfile: Codable, Identifiable {
     public var id: UUID
     public var name: String
@@ -19,12 +36,12 @@ public struct WorkoutProfile: Codable, Identifiable {
     public var endingNotifySoundEnabled: Bool
     public var endSoundEnabled: Bool
     public var voiceOutputEnabled: Bool
-    public var workColor: String
-    public var restColor: String
-    public var heartRateColor: String
-    public var prepareColor: String
-    public var warmUpColor: String
-    public var coolDownColor: String
+    public var workColor: ThemeColor
+    public var restColor: ThemeColor
+    public var heartRateColor: ThemeColor
+    public var prepareColor: ThemeColor
+    public var warmUpColor: ThemeColor
+    public var coolDownColor: ThemeColor
 
     public static var defaultProfiles: [WorkoutProfile] {
         [
@@ -44,12 +61,12 @@ public struct WorkoutProfile: Codable, Identifiable {
                 endingNotifySoundEnabled: true,
                 endSoundEnabled: true,
                 voiceOutputEnabled: true,
-                workColor: "#FF6B6B",
-                restColor: "#E0E0E0",
-                heartRateColor: "#FF8A80",
-                prepareColor: "#FFAAAA",
-                warmUpColor: "#FF8888",
-                coolDownColor: "#E8A0A0"
+                workColor: ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+                restColor: ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+                heartRateColor: ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+                prepareColor: ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+                warmUpColor: ThemeColor(light: "#FF8888", dark: "#3A2020"),
+                coolDownColor: ThemeColor(light: "#E8A0A0", dark: "#3A2525")
             ),
             WorkoutProfile(
                 id: UUID(),
@@ -67,12 +84,12 @@ public struct WorkoutProfile: Codable, Identifiable {
                 endingNotifySoundEnabled: true,
                 endSoundEnabled: true,
                 voiceOutputEnabled: true,
-                workColor: "#FF6B6B",
-                restColor: "#E0E0E0",
-                heartRateColor: "#FF8A80",
-                prepareColor: "#FFAAAA",
-                warmUpColor: "#FF8888",
-                coolDownColor: "#E8A0A0"
+                workColor: ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+                restColor: ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+                heartRateColor: ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+                prepareColor: ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+                warmUpColor: ThemeColor(light: "#FF8888", dark: "#3A2020"),
+                coolDownColor: ThemeColor(light: "#E8A0A0", dark: "#3A2525")
             ),
             WorkoutProfile(
                 id: UUID(),
@@ -90,12 +107,12 @@ public struct WorkoutProfile: Codable, Identifiable {
                 endingNotifySoundEnabled: true,
                 endSoundEnabled: true,
                 voiceOutputEnabled: true,
-                workColor: "#FF6B6B",
-                restColor: "#E0E0E0",
-                heartRateColor: "#FF8A80",
-                prepareColor: "#FFAAAA",
-                warmUpColor: "#FF8888",
-                coolDownColor: "#E8A0A0"
+                workColor: ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+                restColor: ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+                heartRateColor: ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+                prepareColor: ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+                warmUpColor: ThemeColor(light: "#FF8888", dark: "#3A2020"),
+                coolDownColor: ThemeColor(light: "#E8A0A0", dark: "#3A2525")
             ),
             WorkoutProfile(
                 id: UUID(),
@@ -113,12 +130,12 @@ public struct WorkoutProfile: Codable, Identifiable {
                 endingNotifySoundEnabled: true,
                 endSoundEnabled: true,
                 voiceOutputEnabled: true,
-                workColor: "#FF6B6B",
-                restColor: "#E0E0E0",
-                heartRateColor: "#FF8A80",
-                prepareColor: "#FFAAAA",
-                warmUpColor: "#FF8888",
-                coolDownColor: "#E8A0A0"
+                workColor: ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+                restColor: ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+                heartRateColor: ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+                prepareColor: ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+                warmUpColor: ThemeColor(light: "#FF8888", dark: "#3A2020"),
+                coolDownColor: ThemeColor(light: "#E8A0A0", dark: "#3A2525")
             ),
             WorkoutProfile(
                 id: UUID(),
@@ -136,12 +153,12 @@ public struct WorkoutProfile: Codable, Identifiable {
                 endingNotifySoundEnabled: true,
                 endSoundEnabled: true,
                 voiceOutputEnabled: true,
-                workColor: "#FF6B6B",
-                restColor: "#E0E0E0",
-                heartRateColor: "#FF8A80",
-                prepareColor: "#FFAAAA",
-                warmUpColor: "#FF8888",
-                coolDownColor: "#E8A0A0"
+                workColor: ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+                restColor: ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+                heartRateColor: ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+                prepareColor: ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+                warmUpColor: ThemeColor(light: "#FF8888", dark: "#3A2020"),
+                coolDownColor: ThemeColor(light: "#E8A0A0", dark: "#3A2525")
             )
         ]
     }

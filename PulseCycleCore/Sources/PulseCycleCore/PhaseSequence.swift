@@ -6,7 +6,7 @@ import Foundation
 public struct PhaseItem {
     public let phase: IntervalPhase
     public let duration: Int
-    public let color: String
+    public let color: ThemeColor
     public let startSound: String?
     public let endSound: String?
     public let tickSound: String?

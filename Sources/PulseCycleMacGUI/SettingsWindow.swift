@@ -19,8 +19,8 @@ final class SettingsWindow: NSWindow {
     private var soundTab: NSView!
     private var colorsTab: NSView!
     private var aboutTab: NSView!
-    private var themePopup: NSPopUpButton!
     private var languagePopup: NSPopUpButton!
+    private var themePopup: NSPopUpButton!
 
     // Layout constants
     private let labelWidth: CGFloat = 140
@@ -64,14 +64,6 @@ final class SettingsWindow: NSWindow {
             self,
             selector: #selector(languageDidChange),
             name: .languageChanged,
-            object: nil
-        )
-
-        // Listen for theme changes
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(themeDidChange),
-            name: .themeChanged,
             object: nil
         )
     }
@@ -123,10 +115,6 @@ final class SettingsWindow: NSWindow {
     }
 
     @objc private func languageDidChange() {
-        recreateTabs()
-    }
-
-    @objc private func themeDidChange() {
         recreateTabs()
     }
 
@@ -188,8 +176,7 @@ final class SettingsWindow: NSWindow {
             themePopup.addItem(withTitle: theme.displayName)
             themePopup.lastItem?.representedObject = theme
         }
-        let currentTheme = ThemeManager.shared.currentTheme
-        if let index = AppTheme.allCases.firstIndex(of: currentTheme) {
+        if let index = AppTheme.allCases.firstIndex(of: ThemeManager.shared.currentTheme) {
             themePopup.selectItem(at: index)
         }
         themePopup.target = self
@@ -543,7 +530,7 @@ final class SettingsWindow: NSWindow {
         let stack = makeVerticalStack()
         let profile = ProfileManager.shared.currentProfile
 
-        let colorItems: [(String, String)] = [
+        let colorItems: [(String, ThemeColor)] = [
             (L("settings.color.work"), profile.workColor),
             (L("settings.color.rest"), profile.restColor),
             (L("settings.color.heartRate"), profile.heartRateColor),
@@ -553,18 +540,29 @@ final class SettingsWindow: NSWindow {
         ]
 
         for (index, item) in colorItems.enumerated() {
-            let colorWell = NSColorWell()
-            colorWell.color = NSColor(hex: item.1) ?? .white
-            colorWell.target = self
-            colorWell.action = #selector(colorChanged(_:))
-            colorWell.tag = index
-            colorWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
+            // Light color
+            let lightLabel = NSTextField(labelWithString: L("settings.color.light"))
+            let lightWell = NSColorWell()
+            lightWell.color = NSColor(hex: item.1.light) ?? .white
+            lightWell.target = self
+            lightWell.action = #selector(lightColorChanged(_:))
+            lightWell.tag = index
+            lightWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
+
+            // Dark color
+            let darkLabel = NSTextField(labelWithString: L("settings.color.dark"))
+            let darkWell = NSColorWell()
+            darkWell.color = NSColor(hex: item.1.dark) ?? .white
+            darkWell.target = self
+            darkWell.action = #selector(darkColorChanged(_:))
+            darkWell.tag = index
+            darkWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
             let resetButton = NSButton(title: L("settings.color.reset"), target: self, action: #selector(resetColor(_:)))
             resetButton.tag = index
             resetButton.bezelStyle = .rounded
 
-            let colorRow = NSStackView(views: [colorWell, resetButton])
+            let colorRow = NSStackView(views: [lightLabel, lightWell, darkLabel, darkWell, resetButton])
             colorRow.orientation = .horizontal
             colorRow.spacing = 8
             stack.addArrangedSubview(makeRow(label: item.0, control: colorRow))
@@ -689,14 +687,15 @@ final class SettingsWindow: NSWindow {
 
     // MARK: - Actions - General
 
-    @objc private func themeChanged(_ sender: NSPopUpButton) {
-        guard let selected = sender.selectedItem?.representedObject as? AppTheme else { return }
-        ThemeManager.shared.currentTheme = selected
-    }
-
     @objc private func languageChanged(_ sender: NSPopUpButton) {
         guard let selected = sender.selectedItem?.representedObject as? AppLanguage else { return }
         LocalizationManager.shared.currentLanguage = selected
+    }
+
+    @objc private func themeChanged(_ sender: NSPopUpButton) {
+        guard let selected = sender.selectedItem?.representedObject as? AppTheme else { return }
+        ThemeManager.shared.setTheme(selected)
+        NotificationCenter.default.post(name: .profileChanged, object: nil)
     }
 
     @objc private func quitOnCloseChanged(_ sender: NSButton) {
@@ -867,17 +866,35 @@ final class SettingsWindow: NSWindow {
 
     // MARK: - Actions - Colors
 
-    @objc private func colorChanged(_ sender: NSColorWell) {
+    @objc private func lightColorChanged(_ sender: NSColorWell) {
         let hex = sender.color.toHexString()
         var profile = ProfileManager.shared.currentProfile
 
         switch sender.tag {
-        case 0: profile.workColor = hex
-        case 1: profile.restColor = hex
-        case 2: profile.heartRateColor = hex
-        case 3: profile.prepareColor = hex
-        case 4: profile.warmUpColor = hex
-        case 5: profile.coolDownColor = hex
+        case 0: profile.workColor.light = hex
+        case 1: profile.restColor.light = hex
+        case 2: profile.heartRateColor.light = hex
+        case 3: profile.prepareColor.light = hex
+        case 4: profile.warmUpColor.light = hex
+        case 5: profile.coolDownColor.light = hex
+        default: break
+        }
+
+        ProfileManager.shared.updateProfile(profile)
+        NotificationCenter.default.post(name: .profileChanged, object: nil)
+    }
+
+    @objc private func darkColorChanged(_ sender: NSColorWell) {
+        let hex = sender.color.toHexString()
+        var profile = ProfileManager.shared.currentProfile
+
+        switch sender.tag {
+        case 0: profile.workColor.dark = hex
+        case 1: profile.restColor.dark = hex
+        case 2: profile.heartRateColor.dark = hex
+        case 3: profile.prepareColor.dark = hex
+        case 4: profile.warmUpColor.dark = hex
+        case 5: profile.coolDownColor.dark = hex
         default: break
         }
 
@@ -886,7 +903,14 @@ final class SettingsWindow: NSWindow {
     }
 
     @objc private func resetColor(_ sender: NSButton) {
-        let defaultColors = ["#FF6B6B", "#E0E0E0", "#FF8A80", "#FFAAAA", "#FF8888", "#E8A0A0"]
+        let defaultColors: [ThemeColor] = [
+            ThemeColor(light: "#FF6B6B", dark: "#4A2020"),
+            ThemeColor(light: "#E0E0E0", dark: "#2A2A2A"),
+            ThemeColor(light: "#FF8A80", dark: "#3D2020"),
+            ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
+            ThemeColor(light: "#FF8888", dark: "#3A2020"),
+            ThemeColor(light: "#E8A0A0", dark: "#3A2525")
+        ]
         var profile = ProfileManager.shared.currentProfile
 
         switch sender.tag {

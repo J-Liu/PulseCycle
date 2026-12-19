@@ -4,22 +4,55 @@
 import AppKit
 import PulseCycleCore
 
-/// Custom button with solid red background
+/// Custom button with solid red background, adapts to dark mode
 class RedButton: NSButton {
+    private var isDarkMode: Bool {
+        ThemeManager.shared.isDarkMode
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupThemeObserver()
+    }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setupThemeObserver()
+    }
+
+    private func setupThemeObserver() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(themeDidChange),
+            name: ThemeManager.themeDidChangeNotification,
+            object: nil
+        )
+    }
+
+    @objc private func themeDidChange() {
+        needsDisplay = true
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         let isEnabled = self.isEnabled
 
-        // Draw background (red or gray when disabled)
+        // Draw background
         if isEnabled {
-            NSColor.systemRed.setFill()
+            let bgColor: NSColor = isDarkMode ? NSColor(red: 0.5, green: 0.15, blue: 0.15, alpha: 1.0) : .systemRed
+            bgColor.setFill()
         } else {
             NSColor.systemGray.withAlphaComponent(0.5).setFill()
         }
         bounds.fill()
 
-        // Draw border (white or gray when disabled)
+        // Draw border
         if isEnabled {
-            NSColor.white.setStroke()
+            let borderColor: NSColor = isDarkMode ? NSColor(white: 0.4, alpha: 1.0) : .white
+            borderColor.setStroke()
         } else {
             NSColor.gray.setStroke()
         }
@@ -28,13 +61,19 @@ class RedButton: NSButton {
         borderPath.lineWidth = 2
         borderPath.stroke()
 
-        // Draw title (white or gray when disabled)
+        // Draw title
         let titleStr = title
         if !titleStr.isEmpty {
             let style = NSMutableParagraphStyle()
             style.alignment = .center
 
-            let textColor: NSColor = isEnabled ? .white : .gray.withAlphaComponent(0.6)
+            let textColor: NSColor
+            if isEnabled {
+                textColor = isDarkMode ? NSColor(white: 0.85, alpha: 1.0) : .white
+            } else {
+                textColor = .gray.withAlphaComponent(0.6)
+            }
+
             let attrs: [NSAttributedString.Key: Any] = [
                 .foregroundColor: textColor,
                 .font: font ?? NSFont.systemFont(ofSize: 20, weight: .bold),
@@ -117,10 +156,22 @@ final class MainViewController: NSViewController {
             name: .profileChanged,
             object: nil
         )
+
+        // Listen for theme changes
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(themeChanged),
+            name: ThemeManager.themeDidChangeNotification,
+            object: nil
+        )
     }
 
     @objc private func profileChanged() {
         updateUI()
+    }
+
+    @objc private func themeChanged() {
+        updateBackgroundColor(for: engine?.phase)
     }
 
     // MARK: - Setup
@@ -511,21 +562,21 @@ final class MainViewController: NSViewController {
         if let phase = phase {
             switch phase {
             case .warmUp:
-                timerColor = NSColor(hex: currentProfile.warmUpColor) ?? .controlBackgroundColor
+                timerColor = ThemeManager.shared.color(from: currentProfile.warmUpColor)
             case .work:
-                timerColor = NSColor(hex: currentProfile.workColor) ?? .controlBackgroundColor
+                timerColor = ThemeManager.shared.color(from: currentProfile.workColor)
             case .rest:
-                timerColor = NSColor(hex: currentProfile.restColor) ?? .controlBackgroundColor
+                timerColor = ThemeManager.shared.color(from: currentProfile.restColor)
             case .coolDown:
-                timerColor = NSColor(hex: currentProfile.coolDownColor) ?? .controlBackgroundColor
+                timerColor = ThemeManager.shared.color(from: currentProfile.coolDownColor)
             case .finished:
                 timerColor = .controlBackgroundColor
             }
         } else {
-            timerColor = NSColor(hex: currentProfile.prepareColor) ?? .controlBackgroundColor
+            timerColor = ThemeManager.shared.color(from: currentProfile.prepareColor)
         }
 
-        let heartRateColor = NSColor(hex: currentProfile.heartRateColor) ?? NSColor(red: 1.0, green: 0.5, blue: 0.5, alpha: 0.1)
+        let heartRateColor = ThemeManager.shared.color(from: currentProfile.heartRateColor)
 
         headerView.layer?.backgroundColor = timerColor.cgColor
         timerContainer.layer?.backgroundColor = timerColor.cgColor

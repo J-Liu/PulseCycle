@@ -624,14 +624,20 @@ class MainViewController: UIViewController, IntervalEngineDelegate, HeartRateMon
 
     private func updateColors() {
         let profile = ProfileManager.shared.currentProfile
-        let hrColor = UIColor(hex: profile.heartRateColor) ?? .systemRed.withAlphaComponent(0.1)
-        let prepareColor = UIColor(hex: profile.prepareColor) ?? .systemRed.withAlphaComponent(0.05)
+        let isDark = traitCollection.userInterfaceStyle == .dark
+
+        let hrColorHex = isDark ? profile.heartRateColor.dark : profile.heartRateColor.light
+        let hrColor = UIColor(hex: hrColorHex) ?? .systemRed.withAlphaComponent(0.1)
+
+        let prepareColorHex = isDark ? profile.prepareColor.dark : profile.prepareColor.light
+        let prepareColor = UIColor(hex: prepareColorHex) ?? .systemRed.withAlphaComponent(0.05)
 
         let timerColor: UIColor
         if isPreparing {
             timerColor = prepareColor
         } else if let phaseItem = engine.currentPhaseItem {
-            timerColor = UIColor(hex: phaseItem.color) ?? .systemGray
+            let timerColorHex = isDark ? phaseItem.color.dark : phaseItem.color.light
+            timerColor = UIColor(hex: timerColorHex) ?? .systemGray
         } else {
             timerColor = .systemGray
         }
