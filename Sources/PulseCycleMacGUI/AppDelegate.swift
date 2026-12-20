@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func createMainWindow() {
         // If window already exists, just bring it to front
         if let existingWindow = window {
-            existingWindow.makeKeyAndOrderFront(nil)
+            bringWindowToFront(existingWindow)
             return
         }
 
@@ -277,7 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let allowConfig = (window?.contentViewController as? MainViewController)?.canEditSettings ?? true
         settingsWindow?.setConfigTabsEnabled(allowConfig)
         settingsWindow?.selectTab(withIdentifier: "about")
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        bringWindowToFront(settingsWindow)
     }
 
     @objc private func manualCheckForUpdates() {
@@ -313,7 +313,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 settingsWindow?.selectTab(withIdentifier: "general")
             }
         }
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        bringWindowToFront(settingsWindow)
+    }
+
+    /// Bring window to front without breaking sheet modal state
+    private func bringWindowToFront(_ window: NSWindow?) {
+        guard let window = window else { return }
+        if window.attachedSheet != nil {
+            // Has sheet attached, only order front to not break modal state
+            window.orderFront(nil)
+        } else {
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     // MARK: - NSApplicationDelegate
