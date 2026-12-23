@@ -662,7 +662,12 @@ final class SettingsWindow: NSWindow {
 
     private func setupKeyHandlers() {
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self = self, self.isVisible else { return event }
+            guard let self = self else { return event }
+
+            // Only handle if this window or its sheet is key
+            let keyWindow = NSApp.keyWindow
+            guard keyWindow == self || keyWindow == self.attachedSheet else { return event }
+
             if event.keyCode == 53 { // Esc
                 // If there's an attached sheet, close it instead of closing settings
                 if let sheet = self.attachedSheet {
@@ -997,15 +1002,12 @@ final class SettingsWindow: NSWindow {
         permission under Section 7. See LICENSE for details.
         """
 
-        showTextSheet(title: L("Notice"), text: notice, font: .systemFont(ofSize: 14, weight: .regular))
-    }
-
-    private func showTextSheet(title: String, text: String, font: NSFont) {
         let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 300))
         textView.isEditable = false
         textView.isSelectable = true
-        textView.font = font
-        textView.string = text
+        textView.font = .systemFont(ofSize: 14, weight: .regular)
+        textView.string = notice
+        textView.textColor = .labelColor
         textView.textContainerInset = NSSize(width: 8, height: 8)
 
         let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 500, height: 320))
@@ -1014,7 +1016,7 @@ final class SettingsWindow: NSWindow {
         scrollView.borderType = .bezelBorder
 
         let alert = NSAlert()
-        alert.messageText = title
+        alert.messageText = L("Notice")
         alert.accessoryView = scrollView
         alert.addButton(withTitle: L("OK"))
         alert.beginSheetModal(for: self)
