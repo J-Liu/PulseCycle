@@ -48,7 +48,25 @@ class ThemeManager: NSObject {
         currentTheme = theme
         UserDefaults.standard.set(theme.rawValue, forKey: themeKey)
         updateDarkMode()
+        applyAppearance()
         NotificationCenter.default.post(name: Self.themeDidChangeNotification, object: nil)
+    }
+
+    private func applyAppearance() {
+        let appearance: NSAppearance?
+        switch currentTheme {
+        case .system:
+            appearance = nil
+        case .light:
+            appearance = NSAppearance(named: .aqua)
+        case .dark:
+            appearance = NSAppearance(named: .darkAqua)
+        }
+
+        // Update all windows
+        for window in NSApp.windows {
+            window.appearance = appearance
+        }
     }
 
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
