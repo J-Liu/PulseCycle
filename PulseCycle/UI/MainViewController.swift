@@ -43,6 +43,7 @@ class MainViewController: UIViewController, IntervalEngineDelegate, HeartRateMon
     private var isProfileListPresented = false
     private var prepareCountdown: Int = 0
     private var prepareTimer: Timer?
+    private var heartRateState: HeartRateMonitorState = .idle
 
     init() {
         heartRateMonitor = HeartRateMonitor()
@@ -110,6 +111,9 @@ class MainViewController: UIViewController, IntervalEngineDelegate, HeartRateMon
 
         // Update go button
         updateGoButton()
+
+        // Update connection label
+        updateConnectionLabel()
     }
 
     private func setupEngine() {
@@ -752,38 +756,41 @@ class MainViewController: UIViewController, IntervalEngineDelegate, HeartRateMon
     func heartRateMonitor(_ monitor: HeartRateMonitor, didChangeState state: HeartRateMonitorState) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.heartRateState = state
+            self.updateConnectionLabel()
+        }
+    }
 
-            switch state {
-            case .idle:
-                self.connectionLabel.text = L("Disconnected")
-                self.heartRateLabel.text = "--"
-                self.addButton.isHidden = false
-                self.isConnected = false
-            case .scanning:
-                self.connectionLabel.text = L("Scanning…")
-                self.addButton.isHidden = true
-            case .connecting:
-                if let deviceName = monitor.connectedDeviceName {
-                    self.connectionLabel.text = "\(L("Connecting"))… \(deviceName)"
-                } else {
-                    self.connectionLabel.text = L("Connecting") + "…"
-                }
-                self.addButton.isHidden = true
-            case .connected:
-                self.isConnected = true
-                self.addButton.isHidden = true
-                // Update connection label with device name
-                if let deviceName = monitor.connectedDeviceName {
-                    self.connectionLabel.text = deviceName
-                    self.connectedDeviceName = deviceName
-                }
-            case .disconnected:
-                self.connectionLabel.text = L("Disconnected")
-                self.heartRateLabel.text = "--"
-                self.addButton.isHidden = false
-                self.isConnected = false
-                self.connectedDeviceName = nil
+    private func updateConnectionLabel() {
+        switch heartRateState {
+        case .idle:
+            connectionLabel.text = L("Disconnected")
+            heartRateLabel.text = "--"
+            addButton.isHidden = false
+            isConnected = false
+        case .scanning:
+            connectionLabel.text = L("Scanning…")
+            addButton.isHidden = true
+        case .connecting:
+            if let deviceName = heartRateMonitor.connectedDeviceName {
+                connectionLabel.text = "\(L("Connecting"))… \(deviceName)"
+            } else {
+                connectionLabel.text = L("Connecting") + "…"
             }
+            addButton.isHidden = true
+        case .connected:
+            isConnected = true
+            addButton.isHidden = true
+            if let deviceName = heartRateMonitor.connectedDeviceName {
+                connectionLabel.text = deviceName
+                connectedDeviceName = deviceName
+            }
+        case .disconnected:
+            connectionLabel.text = L("Disconnected")
+            heartRateLabel.text = "--"
+            addButton.isHidden = false
+            isConnected = false
+            connectedDeviceName = nil
         }
     }
 
