@@ -131,6 +131,9 @@ final class MainViewController: NSViewController {
     private var isRunning = false
     private var hasReset = true
     private var heartRateState: HeartRateMonitorState = .idle
+    private var isPreparing = false
+    private var prepareCountdown = 0
+    private var prepareTimer: Timer?
 
     /// Whether settings can be edited (timer not running)
     var canEditSettings: Bool {
@@ -460,31 +463,104 @@ final class MainViewController: NSViewController {
     // MARK: - Actions
 
     @objc private func goTapped() {
-        // If workout finished, reset and start
+        // If workout finished, reset and start countdown
         if engine?.phase == .finished {
             resetTapped()
+            if currentProfile.prepareCountingSoundEnabled {
+                startCountdown()
+            } else {
+                startEngine()
+            }
+            updateGoButton()
+            return
         }
 
         if isRunning {
             engine?.pause()
             isRunning = false
+        } else if isPreparing {
+            // Pause countdown
+            pauseCountdown()
         } else {
-            if engine == nil {
-                let config = WorkoutConfig(
-                    warmUpSeconds: currentProfile.warmUpEnabled ? currentProfile.warmUpSeconds : 0,
-                    workSeconds: currentProfile.workSeconds,
-                    restSeconds: currentProfile.restSeconds,
-                    rounds: currentProfile.rounds,
-                    coolDownSeconds: currentProfile.coolDownEnabled ? currentProfile.coolDownSeconds : 0
-                )
-                engine = IntervalEngine(config: config)
-                engine?.delegate = self
+            if hasReset && currentProfile.prepareCountingSoundEnabled {
+                startCountdown()
+            } else {
+                startEngine()
             }
-            engine?.start()
-            isRunning = true
-            hasReset = false
         }
         updateGoButton()
+    }
+
+    private func startEngine() {
+        if engine == nil {
+            let config = WorkoutConfig(
+                warmUpSeconds: currentProfile.warmUpEnabled ? currentProfile.warmUpSeconds : 0,
+                workSeconds: currentProfile.workSeconds,
+                restSeconds: currentProfile.restSeconds,
+                rounds: currentProfile.rounds,
+                coolDownSeconds: currentProfile.coolDownEnabled ? currentProfile.coolDownSeconds : 0
+            )
+            engine = IntervalEngine(config: config)
+            engine?.delegate = self
+        }
+        engine?.start()
+        isRunning = true
+        hasReset = false
+    }
+
+    private func startCountdown() {
+        isPreparing = true
+        prepareCountdown = currentProfile.prepareTime
+        timerLabel.stringValue = String(prepareCountdown)
+        roundLabel.stringValue = L("main.timer.ready")
+        updateBackgroundColor(for: nil)
+
+        prepareTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+            guard let self = self else {
+                timer.invalidate()
+                return
+            }
+
+            SoundManager.shared.playCountdownBeep()
+            self.prepareCountdown -= 1
+            self.timerLabel.stringValue = String(self.prepareCountdown)
+
+            if self.prepareCountdown == 0 {
+                timer.invalidate()
+                self.prepareTimer = nil
+                self.isPreparing = false
+                self.startEngine()
+                self.updateGoButton()
+            }
+        }
+        prepareTimer?.fire()
+    }
+
+    private func pauseCountdown() {
+        prepareTimer?.invalidate()
+        prepareTimer = nil
+    }
+
+    private func resumeCountdown() {
+        prepareTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+            guard let self = self else {
+                timer.invalidate()
+                return
+            }
+
+            SoundManager.shared.playCountdownBeep()
+            self.prepareCountdown -= 1
+            self.timerLabel.stringValue = String(self.prepareCountdown)
+
+            if self.prepareCountdown == 0 {
+                timer.invalidate()
+                self.prepareTimer = nil
+                self.isPreparing = false
+                self.startEngine()
+                self.updateGoButton()
+            }
+        }
+        prepareTimer?.fire()
     }
 
     @objc private func resetTapped() {
@@ -545,7 +621,9 @@ final class MainViewController: NSViewController {
     }
 
     private func updateGoButton() {
-        if isRunning {
+        if isPreparing {
+            goButton.title = L("main.button.pause")
+        } else if isRunning {
             goButton.title = L("main.button.pause")
         } else if engine?.phase == .finished {
             goButton.title = L("main.button.go")
