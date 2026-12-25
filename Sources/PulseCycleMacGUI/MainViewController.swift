@@ -132,6 +132,7 @@ final class MainViewController: NSViewController {
     private var hasReset = true
     private var heartRateState: HeartRateMonitorState = .idle
     private var isPreparing = false
+    private var isCountdownPaused = false
     private var prepareCountdown = 0
     private var prepareTimer: Timer?
 
@@ -202,8 +203,10 @@ final class MainViewController: NSViewController {
         // Update profile label
         profileLabel.stringValue = currentProfile.name + " ▼"
 
-        // Update round label based on current phase
-        if let phase = engine?.phase {
+        // If preparing, show READY and keep countdown number
+        if isPreparing {
+            roundLabel.stringValue = L("main.timer.ready")
+        } else if let phase = engine?.phase {
             switch phase {
             case .warmUp:
                 roundLabel.stringValue = L("main.warmUp")
@@ -479,8 +482,13 @@ final class MainViewController: NSViewController {
             engine?.pause()
             isRunning = false
         } else if isPreparing {
-            // Pause countdown
-            pauseCountdown()
+            if isCountdownPaused {
+                // Resume countdown
+                resumeCountdown()
+            } else {
+                // Pause countdown
+                pauseCountdown()
+            }
         } else {
             if hasReset && currentProfile.prepareCountingSoundEnabled {
                 startCountdown()
@@ -510,6 +518,7 @@ final class MainViewController: NSViewController {
 
     private func startCountdown() {
         isPreparing = true
+        isCountdownPaused = false
         prepareCountdown = currentProfile.prepareTime
         timerLabel.stringValue = String(prepareCountdown)
         roundLabel.stringValue = L("main.timer.ready")
@@ -529,6 +538,7 @@ final class MainViewController: NSViewController {
                 timer.invalidate()
                 self.prepareTimer = nil
                 self.isPreparing = false
+                self.isCountdownPaused = false
                 self.startEngine()
                 self.updateGoButton()
             }
@@ -539,9 +549,11 @@ final class MainViewController: NSViewController {
     private func pauseCountdown() {
         prepareTimer?.invalidate()
         prepareTimer = nil
+        isCountdownPaused = true
     }
 
     private func resumeCountdown() {
+        isCountdownPaused = false
         prepareTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
             guard let self = self else {
                 timer.invalidate()
@@ -556,6 +568,7 @@ final class MainViewController: NSViewController {
                 timer.invalidate()
                 self.prepareTimer = nil
                 self.isPreparing = false
+                self.isCountdownPaused = false
                 self.startEngine()
                 self.updateGoButton()
             }
@@ -621,8 +634,10 @@ final class MainViewController: NSViewController {
     }
 
     private func updateGoButton() {
-        if isPreparing {
+        if isPreparing && !isCountdownPaused {
             goButton.title = L("main.button.pause")
+        } else if isPreparing && isCountdownPaused {
+            goButton.title = L("main.button.resume")
         } else if isRunning {
             goButton.title = L("main.button.pause")
         } else if engine?.phase == .finished {
