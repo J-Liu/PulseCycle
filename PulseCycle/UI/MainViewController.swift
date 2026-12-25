@@ -85,6 +85,31 @@ class MainViewController: UIViewController, IntervalEngineDelegate, HeartRateMon
             name: NSNotification.Name("DeviceRemoved"),
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(languageChanged),
+            name: .languageChanged,
+            object: nil
+        )
+    }
+
+    @objc private func languageChanged() {
+        updateUILabels()
+    }
+
+    private func updateUILabels() {
+        // Update static labels
+        workLabel.text = L("Work")
+        restLabel.text = L("Rest")
+        settingsButton.setTitle(L("Settings"), for: .normal)
+        resetButton.setTitle(L("Reset"), for: .normal)
+        addButton.setTitle(L("Add"), for: .normal)
+
+        // Update profile label
+        profileLabel.text = ProfileManager.shared.currentProfile.name + " ▼"
+
+        // Update go button
+        updateGoButton()
     }
 
     private func setupEngine() {

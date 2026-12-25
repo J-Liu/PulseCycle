@@ -84,6 +84,7 @@
 "rest" = "rest";
 
 /* Common */
+"Add" = "Add";
 "Cancel" = "Cancel";
 "Done" = "Done";
 "Profile" = "Profile";
