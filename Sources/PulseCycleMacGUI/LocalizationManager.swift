@@ -137,6 +137,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "settings.color.warmUp": "Warm Up",
         "settings.color.coolDown": "Cool Down",
         "settings.color.reset": "Reset",
+        "settings.color.light": "Light Mode",
+        "settings.color.dark": "Dark Mode",
 
         // About
         "settings.about.version": "Version",
@@ -194,7 +196,10 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "Connect": "Connect",
         "Disconnect": "Disconnect",
         "Set as Default": "Set as Default",
+        "Add": "Add",
         "Remove": "Remove",
+        "Cancel": "Cancel",
+        "Done": "Done",
         "OK": "OK",
     ],
 
@@ -255,6 +260,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "settings.color.warmUp": "热身",
         "settings.color.coolDown": "放松",
         "settings.color.reset": "重置",
+        "settings.color.light": "浅色模式",
+        "settings.color.dark": "深色模式",
 
         // About
         "settings.about.version": "版本",
@@ -312,7 +319,10 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "Connect": "连接",
         "Disconnect": "断开",
         "Set as Default": "设为默认",
+        "Add": "添加",
         "Remove": "移除",
+        "Cancel": "取消",
+        "Done": "完成",
         "OK": "确定",
     ],
 
@@ -373,6 +383,8 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "settings.color.warmUp": "熱身",
         "settings.color.coolDown": "放鬆",
         "settings.color.reset": "重設",
+        "settings.color.light": "淺色模式",
+        "settings.color.dark": "深色模式",
 
         // About
         "settings.about.version": "版本",
@@ -430,7 +442,10 @@ private let localizedStrings: [AppLanguage: [String: String]] = [
         "Connect": "連線",
         "Disconnect": "斷開",
         "Set as Default": "設為預設",
+        "Add": "新增",
         "Remove": "移除",
+        "Cancel": "取消",
+        "Done": "完成",
         "OK": "確定",
     ],
 ]

@@ -2,8 +2,8 @@
 // Copyright © 2026 Jia Liu
 
 import AppKit
-import Sparkle
 import PulseCycleCore
+import Sparkle
 
 protocol TitledPicker {
     var pickerTitle: String { get }
@@ -127,7 +127,7 @@ final class SettingsWindow: NSWindow {
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: container.topAnchor),
             stack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor)
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor),
         ])
         return container
     }
@@ -152,7 +152,7 @@ final class SettingsWindow: NSWindow {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = rowSpacing
-        stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
+        stack.edgeInsets = NSEdgeInsets(top: 20, left: 0, bottom: 20, right: 20)
         return stack
     }
 
@@ -200,14 +200,22 @@ final class SettingsWindow: NSWindow {
         stack.addArrangedSubview(makeRow(label: L("settings.language"), control: languagePopup))
 
         // Row: Quit on close
-        let quitOnCloseCheckbox = NSButton(checkboxWithTitle: L("settings.quitOnClose.checkbox"), target: self, action: #selector(quitOnCloseChanged(_:)))
-        quitOnCloseCheckbox.state = UserDefaults.standard.bool(forKey: "settings.quitOnClose") ? .on : .off
-        stack.addArrangedSubview(makeRow(label: L("settings.quitOnClose"), control: quitOnCloseCheckbox))
+        let quitOnCloseCheckbox = NSButton(
+            checkboxWithTitle: L("settings.quitOnClose.checkbox"), target: self,
+            action: #selector(quitOnCloseChanged(_:)))
+        quitOnCloseCheckbox.state =
+            UserDefaults.standard.bool(forKey: "settings.quitOnClose") ? .on : .off
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.quitOnClose"), control: quitOnCloseCheckbox))
 
         // Row: Voice output
-        let voiceOutputCheckbox = NSButton(checkboxWithTitle: L("settings.voiceOutput.checkbox"), target: self, action: #selector(voiceOutputChanged(_:)))
-        voiceOutputCheckbox.state = ProfileManager.shared.currentProfile.voiceOutputEnabled ? .on : .off
-        stack.addArrangedSubview(makeRow(label: L("settings.voiceOutput"), control: voiceOutputCheckbox))
+        let voiceOutputCheckbox = NSButton(
+            checkboxWithTitle: L("settings.voiceOutput.checkbox"), target: self,
+            action: #selector(voiceOutputChanged(_:)))
+        voiceOutputCheckbox.state =
+            ProfileManager.shared.currentProfile.voiceOutputEnabled ? .on : .off
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.voiceOutput"), control: voiceOutputCheckbox))
 
         // Row: Update check frequency
         let updateCheckPopup = NSPopUpButton()
@@ -215,15 +223,16 @@ final class SettingsWindow: NSWindow {
             ("settings.updateCheck.atStartup", 0),
             ("settings.updateCheck.daily", 86400),
             ("settings.updateCheck.weekly", 604800),
-            ("settings.updateCheck.monthly", 2592000),
-            ("settings.updateCheck.never", -1)
+            ("settings.updateCheck.monthly", 2_592_000),
+            ("settings.updateCheck.never", -1),
         ]
         for freq in frequencies {
             updateCheckPopup.addItem(withTitle: L(freq.key))
             updateCheckPopup.lastItem?.representedObject = freq.interval
         }
         // Select current value
-        let savedInterval = UserDefaults.standard.object(forKey: "settings.updateCheckInterval") as? Double
+        let savedInterval =
+            UserDefaults.standard.object(forKey: "settings.updateCheckInterval") as? Double
         let selectedIndex: Int
         if let interval = savedInterval {
             if interval < 0 {
@@ -247,7 +256,9 @@ final class SettingsWindow: NSWindow {
         updateCheckPopup.action = #selector(updateCheckFrequencyChanged(_:))
         updateCheckPopup.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
 
-        let checkNowButton = NSButton(title: L("settings.updateCheck.now"), target: self, action: #selector(checkForUpdatesNow))
+        let checkNowButton = NSButton(
+            title: L("settings.updateCheck.now"), target: self,
+            action: #selector(checkForUpdatesNow))
         let updateCheckRow = NSStackView(views: [updateCheckPopup, checkNowButton])
         updateCheckRow.orientation = .horizontal
         updateCheckRow.spacing = 8
@@ -272,33 +283,43 @@ final class SettingsWindow: NSWindow {
         stack.addArrangedSubview(makeRow(label: L("settings.profileName"), control: nameField))
 
         // Rounds - button to open picker
-        let roundsButton = NSButton(title: "\(profile.rounds)", target: self, action: #selector(showRoundsPicker(_:)))
+        let roundsButton = NSButton(
+            title: "\(profile.rounds)", target: self, action: #selector(showRoundsPicker(_:)))
         roundsButton.bezelStyle = .rounded
         roundsButton.widthAnchor.constraint(equalToConstant: 80).isActive = true
         stack.addArrangedSubview(makeRow(label: L("settings.rounds"), control: roundsButton))
 
         // Work time - button to open picker
-        let workButton = NSButton(title: formatTime(profile.workSeconds), target: self, action: #selector(showWorkPicker(_:)))
+        let workButton = NSButton(
+            title: formatTime(profile.workSeconds), target: self,
+            action: #selector(showWorkPicker(_:)))
         workButton.bezelStyle = .rounded
         workButton.widthAnchor.constraint(equalToConstant: 100).isActive = true
         stack.addArrangedSubview(makeRow(label: L("settings.work"), control: workButton))
 
         // Rest time - button to open picker
-        let restButton = NSButton(title: formatTime(profile.restSeconds), target: self, action: #selector(showRestPicker(_:)))
+        let restButton = NSButton(
+            title: formatTime(profile.restSeconds), target: self,
+            action: #selector(showRestPicker(_:)))
         restButton.bezelStyle = .rounded
         restButton.widthAnchor.constraint(equalToConstant: 100).isActive = true
         stack.addArrangedSubview(makeRow(label: L("settings.rest"), control: restButton))
 
         // Prepare time - button to open picker
-        let prepareButton = NSButton(title: "\(profile.prepareTime)s", target: self, action: #selector(showPreparePicker(_:)))
+        let prepareButton = NSButton(
+            title: "\(profile.prepareTime)s", target: self, action: #selector(showPreparePicker(_:))
+        )
         prepareButton.bezelStyle = .rounded
         prepareButton.widthAnchor.constraint(equalToConstant: 80).isActive = true
         stack.addArrangedSubview(makeRow(label: L("settings.prepareTime"), control: prepareButton))
 
         // Warm-up
-        let warmUpCheckbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(warmUpEnabledChanged(_:)))
+        let warmUpCheckbox = NSButton(
+            checkboxWithTitle: "", target: self, action: #selector(warmUpEnabledChanged(_:)))
         warmUpCheckbox.state = profile.warmUpEnabled ? .on : .off
-        let warmUpButton = NSButton(title: formatTime(profile.warmUpSeconds), target: self, action: #selector(showWarmUpPicker(_:)))
+        let warmUpButton = NSButton(
+            title: formatTime(profile.warmUpSeconds), target: self,
+            action: #selector(showWarmUpPicker(_:)))
         warmUpButton.bezelStyle = .rounded
         warmUpButton.widthAnchor.constraint(equalToConstant: 100).isActive = true
         warmUpButton.isEnabled = profile.warmUpEnabled
@@ -308,9 +329,12 @@ final class SettingsWindow: NSWindow {
         stack.addArrangedSubview(makeRow(label: L("settings.warmUp"), control: warmUpRow))
 
         // Cool-down
-        let coolDownCheckbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(coolDownEnabledChanged(_:)))
+        let coolDownCheckbox = NSButton(
+            checkboxWithTitle: "", target: self, action: #selector(coolDownEnabledChanged(_:)))
         coolDownCheckbox.state = profile.coolDownEnabled ? .on : .off
-        let coolDownButton = NSButton(title: formatTime(profile.coolDownSeconds), target: self, action: #selector(showCoolDownPicker(_:)))
+        let coolDownButton = NSButton(
+            title: formatTime(profile.coolDownSeconds), target: self,
+            action: #selector(showCoolDownPicker(_:)))
         coolDownButton.bezelStyle = .rounded
         coolDownButton.widthAnchor.constraint(equalToConstant: 100).isActive = true
         coolDownButton.isEnabled = profile.coolDownEnabled
@@ -365,7 +389,8 @@ final class SettingsWindow: NSWindow {
         addButton.bezelStyle = .rounded
         addButton.widthAnchor.constraint(equalToConstant: 80).isActive = true
 
-        deviceRemoveButton = NSButton(title: L("Remove"), target: self, action: #selector(removeDevice(_:)))
+        deviceRemoveButton = NSButton(
+            title: L("Remove"), target: self, action: #selector(removeDevice(_:)))
         deviceRemoveButton?.bezelStyle = .rounded
         deviceRemoveButton?.widthAnchor.constraint(equalToConstant: 80).isActive = true
         deviceRemoveButton?.isEnabled = false
@@ -421,7 +446,9 @@ final class SettingsWindow: NSWindow {
 
     private func updateRemoveButtonState() {
         let monitor = MainViewController.sharedHeartRateMonitor
-        let hasConnectedDevice = DeviceManager.shared.devices.contains { monitor.isConnectedDevice(uuid: $0.uuid) }
+        let hasConnectedDevice = DeviceManager.shared.devices.contains {
+            monitor.isConnectedDevice(uuid: $0.uuid)
+        }
         deviceRemoveButton?.isEnabled = hasConnectedDevice
     }
 
@@ -436,7 +463,9 @@ final class SettingsWindow: NSWindow {
 
                 let alert = NSAlert()
                 alert.messageText = L("Scan Timeout")
-                alert.informativeText = L("No heart rate devices found. Please make sure your device is powered on and nearby.")
+                alert.informativeText = L(
+                    "No heart rate devices found. Please make sure your device is powered on and nearby."
+                )
                 alert.alertStyle = .informational
                 alert.addButton(withTitle: L("OK"))
                 alert.beginSheetModal(for: self)
@@ -462,7 +491,9 @@ final class SettingsWindow: NSWindow {
         let devices = DeviceManager.shared.devices
 
         // Find the connected device
-        guard let connectedDevice = devices.first(where: { monitor.isConnectedDevice(uuid: $0.uuid) }) else {
+        guard
+            let connectedDevice = devices.first(where: { monitor.isConnectedDevice(uuid: $0.uuid) })
+        else {
             return
         }
 
@@ -502,22 +533,30 @@ final class SettingsWindow: NSWindow {
         let profile = ProfileManager.shared.currentProfile
 
         // Prepare counting sound
-        let prepareCountingCheckbox = NSButton(checkboxWithTitle: L("settings.sound.prepareCounting"), target: self, action: #selector(prepareCountingSoundChanged(_:)))
+        let prepareCountingCheckbox = NSButton(
+            checkboxWithTitle: L("settings.sound.prepareCounting"), target: self,
+            action: #selector(prepareCountingSoundChanged(_:)))
         prepareCountingCheckbox.state = profile.prepareCountingSoundEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: prepareCountingCheckbox))
 
         // Start sound
-        let startSoundCheckbox = NSButton(checkboxWithTitle: L("settings.sound.start"), target: self, action: #selector(startSoundChanged(_:)))
+        let startSoundCheckbox = NSButton(
+            checkboxWithTitle: L("settings.sound.start"), target: self,
+            action: #selector(startSoundChanged(_:)))
         startSoundCheckbox.state = profile.startSoundEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: startSoundCheckbox))
 
         // Ending notify sound
-        let endingNotifyCheckbox = NSButton(checkboxWithTitle: L("settings.sound.endingNotify"), target: self, action: #selector(endingNotifySoundChanged(_:)))
+        let endingNotifyCheckbox = NSButton(
+            checkboxWithTitle: L("settings.sound.endingNotify"), target: self,
+            action: #selector(endingNotifySoundChanged(_:)))
         endingNotifyCheckbox.state = profile.endingNotifySoundEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: endingNotifyCheckbox))
 
         // End sound
-        let endSoundCheckbox = NSButton(checkboxWithTitle: L("settings.sound.end"), target: self, action: #selector(endSoundChanged(_:)))
+        let endSoundCheckbox = NSButton(
+            checkboxWithTitle: L("settings.sound.end"), target: self,
+            action: #selector(endSoundChanged(_:)))
         endSoundCheckbox.state = profile.endSoundEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: endSoundCheckbox))
 
@@ -536,7 +575,7 @@ final class SettingsWindow: NSWindow {
             (L("settings.color.heartRate"), profile.heartRateColor),
             (L("settings.color.prepare"), profile.prepareColor),
             (L("settings.color.warmUp"), profile.warmUpColor),
-            (L("settings.color.coolDown"), profile.coolDownColor)
+            (L("settings.color.coolDown"), profile.coolDownColor),
         ]
 
         for (index, item) in colorItems.enumerated() {
@@ -558,11 +597,14 @@ final class SettingsWindow: NSWindow {
             darkWell.tag = index
             darkWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
-            let resetButton = NSButton(title: L("settings.color.reset"), target: self, action: #selector(resetColor(_:)))
+            let resetButton = NSButton(
+                title: L("settings.color.reset"), target: self, action: #selector(resetColor(_:)))
             resetButton.tag = index
             resetButton.bezelStyle = .rounded
 
-            let colorRow = NSStackView(views: [lightLabel, lightWell, darkLabel, darkWell, resetButton])
+            let colorRow = NSStackView(views: [
+                lightLabel, lightWell, darkLabel, darkWell, resetButton,
+            ])
             colorRow.orientation = .horizontal
             colorRow.spacing = 8
             stack.addArrangedSubview(makeRow(label: item.0, control: colorRow))
@@ -594,7 +636,8 @@ final class SettingsWindow: NSWindow {
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(nameLabel)
 
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+        let version =
+            Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
         let versionLabel = NSTextField(labelWithString: "\(L("settings.about.version")) \(version)")
         versionLabel.alignment = .center
         versionLabel.textColor = .secondaryLabelColor
@@ -607,17 +650,20 @@ final class SettingsWindow: NSWindow {
         copyrightLabel.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(copyrightLabel)
 
-        let githubButton = NSButton(title: "github.com/J-Liu/PulseCycle", target: self, action: #selector(openGitHub))
+        let githubButton = NSButton(
+            title: "github.com/J-Liu/PulseCycle", target: self, action: #selector(openGitHub))
         githubButton.bezelStyle = .rounded
         githubButton.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(githubButton)
 
-        let checkUpdatesButton = NSButton(title: L("menu.checkForUpdates"), target: self, action: #selector(checkForUpdatesNow))
+        let checkUpdatesButton = NSButton(
+            title: L("menu.checkForUpdates"), target: self, action: #selector(checkForUpdatesNow))
         checkUpdatesButton.bezelStyle = .rounded
         checkUpdatesButton.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(checkUpdatesButton)
 
-        let licenseButton = NSButton(title: L("License"), target: self, action: #selector(showLicense))
+        let licenseButton = NSButton(
+            title: L("License"), target: self, action: #selector(showLicense))
         licenseButton.bezelStyle = .rounded
         licenseButton.translatesAutoresizingMaskIntoConstraints = false
 
@@ -647,12 +693,14 @@ final class SettingsWindow: NSWindow {
             githubButton.topAnchor.constraint(equalTo: copyrightLabel.bottomAnchor, constant: 24),
             githubButton.centerXAnchor.constraint(equalTo: container.centerXAnchor),
 
-            checkUpdatesButton.topAnchor.constraint(equalTo: githubButton.bottomAnchor, constant: 12),
+            checkUpdatesButton.topAnchor.constraint(
+                equalTo: githubButton.bottomAnchor, constant: 12),
             checkUpdatesButton.centerXAnchor.constraint(equalTo: container.centerXAnchor),
 
             buttonRow.topAnchor.constraint(equalTo: checkUpdatesButton.bottomAnchor, constant: 12),
             buttonRow.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            buttonRow.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -20)
+            buttonRow.bottomAnchor.constraint(
+                lessThanOrEqualTo: container.bottomAnchor, constant: -20),
         ])
 
         return container
@@ -668,7 +716,7 @@ final class SettingsWindow: NSWindow {
             let keyWindow = NSApp.keyWindow
             guard keyWindow == self || keyWindow == self.attachedSheet else { return event }
 
-            if event.keyCode == 53 { // Esc
+            if event.keyCode == 53 {  // Esc
                 // If there's an attached sheet, close it instead of closing settings
                 if let sheet = self.attachedSheet {
                     self.endSheet(sheet)
@@ -677,7 +725,7 @@ final class SettingsWindow: NSWindow {
                 self.close()
                 return nil
             }
-            if event.modifierFlags.contains(.command) && event.keyCode == 13 { // Cmd+W
+            if event.modifierFlags.contains(.command) && event.keyCode == 13 {  // Cmd+W
                 // If there's an attached sheet, close it instead of closing settings
                 if let sheet = self.attachedSheet {
                     self.endSheet(sheet)
@@ -747,7 +795,9 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showRoundsPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.rounds"), values: Array(1...99), currentValue: profile.rounds) { [weak self] value in
+        let picker = PickerViewController(
+            title: L("settings.rounds"), values: Array(1...99), currentValue: profile.rounds
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.rounds = value
             ProfileManager.shared.updateProfile(p)
@@ -760,7 +810,9 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showWorkPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = TimePickerViewController(title: L("settings.work"), currentValue: profile.workSeconds, maxMinutes: 60) { [weak self] value in
+        let picker = TimePickerViewController(
+            title: L("settings.work"), currentValue: profile.workSeconds, maxMinutes: 60
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.workSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -773,7 +825,9 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showRestPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = TimePickerViewController(title: L("settings.rest"), currentValue: profile.restSeconds, maxMinutes: 60) { [weak self] value in
+        let picker = TimePickerViewController(
+            title: L("settings.rest"), currentValue: profile.restSeconds, maxMinutes: 60
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.restSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -786,7 +840,10 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showPreparePicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = PickerViewController(title: L("settings.prepareTime"), values: Array(0...300), currentValue: profile.prepareTime, unit: L("sec")) { [weak self] value in
+        let picker = PickerViewController(
+            title: L("settings.prepareTime"), values: Array(0...300),
+            currentValue: profile.prepareTime, unit: L("sec")
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.prepareTime = value
             ProfileManager.shared.updateProfile(p)
@@ -799,7 +856,9 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showWarmUpPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = TimePickerViewController(title: L("settings.warmUp"), currentValue: profile.warmUpSeconds, maxMinutes: 30) { [weak self] value in
+        let picker = TimePickerViewController(
+            title: L("settings.warmUp"), currentValue: profile.warmUpSeconds, maxMinutes: 30
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.warmUpSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -812,7 +871,9 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showCoolDownPicker(_ sender: NSButton) {
         let profile = ProfileManager.shared.currentProfile
-        let picker = TimePickerViewController(title: L("settings.coolDown"), currentValue: profile.coolDownSeconds, maxMinutes: 30) { [weak self] value in
+        let picker = TimePickerViewController(
+            title: L("settings.coolDown"), currentValue: profile.coolDownSeconds, maxMinutes: 30
+        ) { [weak self] value in
             var p = ProfileManager.shared.currentProfile
             p.coolDownSeconds = value
             ProfileManager.shared.updateProfile(p)
@@ -914,7 +975,7 @@ final class SettingsWindow: NSWindow {
             ThemeColor(light: "#FF8A80", dark: "#3D2020"),
             ThemeColor(light: "#FFAAAA", dark: "#3A2020"),
             ThemeColor(light: "#FF8888", dark: "#3A2020"),
-            ThemeColor(light: "#E8A0A0", dark: "#3A2525")
+            ThemeColor(light: "#E8A0A0", dark: "#3A2525"),
         ]
         var profile = ProfileManager.shared.currentProfile
 
@@ -947,33 +1008,37 @@ final class SettingsWindow: NSWindow {
         textView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
 
         let licenseText = """
-        GNU AFFERO GENERAL PUBLIC LICENSE
-        Version 3, 19 November 2007
+            GNU AFFERO GENERAL PUBLIC LICENSE
+            Version 3, 19 November 2007
 
-        Copyright (C) 2007 Free Software Foundation, Inc.
+            Copyright (C) 2007 Free Software Foundation, Inc.
 
-        Additional Permission under Section 7
+            Additional Permission under Section 7
 
-        As an additional permission under section 7, you are allowed to distribute
-        the software through an app store, even if that store has restrictive terms
-        and conditions that are incompatible with the AGPL, provided that the source
-        is also available under the AGPL with or without this permission through a
-        channel without those restrictive terms and conditions.
+            As an additional permission under section 7, you are allowed to distribute
+            the software through an app store, even if that store has restrictive terms
+            and conditions that are incompatible with the AGPL, provided that the source
+            is also available under the AGPL with or without this permission through a
+            channel without those restrictive terms and conditions.
 
-        Copyright (C) 2026 Jia Liu
+            Copyright (C) 2026 Jia Liu
 
-        Full license text:
-        https://github.com/J-Liu/PulseCycle/blob/main/LICENSE
-        """
+            Full license text:
+            https://github.com/J-Liu/PulseCycle/blob/main/LICENSE
+            """
 
-        let attributedString = NSMutableAttributedString(string: licenseText, attributes: [
-            .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
-            .foregroundColor: NSColor.labelColor
-        ])
+        let attributedString = NSMutableAttributedString(
+            string: licenseText,
+            attributes: [
+                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
+                .foregroundColor: NSColor.labelColor,
+            ])
 
         // Make URL clickable
-        let urlRange = (licenseText as NSString).range(of: "https://github.com/J-Liu/PulseCycle/blob/main/LICENSE")
-        attributedString.addAttribute(.link, value: "https://github.com/J-Liu/PulseCycle/blob/main/LICENSE", range: urlRange)
+        let urlRange = (licenseText as NSString).range(
+            of: "https://github.com/J-Liu/PulseCycle/blob/main/LICENSE")
+        attributedString.addAttribute(
+            .link, value: "https://github.com/J-Liu/PulseCycle/blob/main/LICENSE", range: urlRange)
         attributedString.addAttribute(.foregroundColor, value: NSColor.linkColor, range: urlRange)
 
         textView.textStorage?.setAttributedString(attributedString)
@@ -993,14 +1058,14 @@ final class SettingsWindow: NSWindow {
 
     @objc private func showNotice() {
         let notice = """
-        PulseCycle — A HIIT interval timer with heart rate monitoring.
-        Copyright 2026 Jia Liu
+            PulseCycle — A HIIT interval timer with heart rate monitoring.
+            Copyright 2026 Jia Liu
 
-        This product includes software developed by Jia Liu.
+            This product includes software developed by Jia Liu.
 
-        This software is licensed under AGPL-3.0-or-later with an additional
-        permission under Section 7. See LICENSE for details.
-        """
+            This software is licensed under AGPL-3.0-or-later with an additional
+            permission under Section 7. See LICENSE for details.
+            """
 
         let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 300))
         textView.isEditable = false
@@ -1092,7 +1157,9 @@ extension SettingsWindow: NSTableViewDataSource, NSTableViewDelegate {
         return DeviceManager.shared.devices.count
     }
 
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int)
+        -> NSView?
+    {
         guard tableView.tag == 100, row < DeviceManager.shared.devices.count else { return nil }
 
         let device = DeviceManager.shared.devices[row]
@@ -1112,7 +1179,7 @@ extension SettingsWindow: NSTableViewDataSource, NSTableViewDelegate {
 
         NSLayoutConstraint.activate([
             checkbox.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 4),
-            checkbox.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+            checkbox.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
         ])
 
         return cell

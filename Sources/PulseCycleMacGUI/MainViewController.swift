@@ -130,6 +130,7 @@ final class MainViewController: NSViewController {
     private var isProfileListPresented = false
     private var isRunning = false
     private var hasReset = true
+    private var heartRateState: HeartRateMonitorState = .idle
 
     /// Whether settings can be edited (timer not running)
     var canEditSettings: Bool {
@@ -164,6 +165,14 @@ final class MainViewController: NSViewController {
             name: ThemeManager.themeDidChangeNotification,
             object: nil
         )
+
+        // Listen for language changes
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(languageChanged),
+            name: .languageChanged,
+            object: nil
+        )
     }
 
     @objc private func profileChanged() {
@@ -172,6 +181,42 @@ final class MainViewController: NSViewController {
 
     @objc private func themeChanged() {
         updateBackgroundColor(for: engine?.phase)
+    }
+
+    @objc private func languageChanged() {
+        updateLabels()
+    }
+
+    private func updateLabels() {
+        workLabel.stringValue = L("main.work")
+        restLabel.stringValue = L("main.rest")
+        settingsButton.title = L("main.button.settings")
+        resetButton.title = L("main.button.reset")
+
+        // Update go button
+        updateGoButton()
+
+        // Update profile label
+        profileLabel.stringValue = currentProfile.name + " ▼"
+
+        // Update round label based on current phase
+        if let phase = engine?.phase {
+            switch phase {
+            case .warmUp:
+                roundLabel.stringValue = L("main.warmUp")
+            case .work, .rest:
+                roundLabel.stringValue = String(format: L("main.round"), engine?.currentRound ?? 1)
+            case .coolDown:
+                roundLabel.stringValue = L("main.coolDown")
+            case .finished:
+                roundLabel.stringValue = L("main.finished")
+            }
+        } else {
+            roundLabel.stringValue = L("main.timer.ready")
+        }
+
+        // Update connection label
+        updateConnectionLabel()
     }
 
     // MARK: - Setup
@@ -630,31 +675,36 @@ extension MainViewController: HeartRateMonitorDelegate {
     func heartRateMonitor(_ monitor: HeartRateMonitor, didChangeState state: HeartRateMonitorState) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            switch state {
-            case .idle:
-                self.connectionLabel.stringValue = L("Disconnected")
-                self.heartRateLabel.stringValue = "--"
-                self.addButton.isHidden = false
-            case .scanning:
-                self.connectionLabel.stringValue = L("Scanning") + "…"
-                self.addButton.isHidden = true
-            case .connecting:
-                if let deviceName = monitor.connectedDeviceName {
-                    self.connectionLabel.stringValue = "\(L("Connecting"))… \(deviceName)"
-                } else {
-                    self.connectionLabel.stringValue = L("Connecting") + "…"
-                }
-                self.addButton.isHidden = true
-            case .connected:
-                if let name = monitor.connectedDeviceName {
-                    self.connectionLabel.stringValue = name
-                }
-                self.addButton.isHidden = true
-            case .disconnected:
-                self.connectionLabel.stringValue = L("Disconnected")
-                self.heartRateLabel.stringValue = "--"
-                self.addButton.isHidden = false
+            self.heartRateState = state
+            self.updateConnectionLabel()
+        }
+    }
+
+    private func updateConnectionLabel() {
+        switch heartRateState {
+        case .idle:
+            connectionLabel.stringValue = L("Disconnected")
+            heartRateLabel.stringValue = "--"
+            addButton.isHidden = false
+        case .scanning:
+            connectionLabel.stringValue = L("Scanning") + "…"
+            addButton.isHidden = true
+        case .connecting:
+            if let deviceName = heartRateMonitor.connectedDeviceName {
+                connectionLabel.stringValue = "\(L("Connecting"))… \(deviceName)"
+            } else {
+                connectionLabel.stringValue = L("Connecting") + "…"
             }
+            addButton.isHidden = true
+        case .connected:
+            if let name = heartRateMonitor.connectedDeviceName {
+                connectionLabel.stringValue = name
+            }
+            addButton.isHidden = true
+        case .disconnected:
+            connectionLabel.stringValue = L("Disconnected")
+            heartRateLabel.stringValue = "--"
+            addButton.isHidden = false
         }
     }
 
